@@ -1,0 +1,435 @@
+/* ——————————————————————————————————————————————
+   Parakletos · parakletos.vc
+   Warm paper & ink. EB Garamond + Inter.
+—————————————————————————————————————————————— */
+
+:root {
+  --paper: #f7f4ee;
+  --ink: #1c1a17;
+  --body: #33302a;
+  --muted: #6e675c;
+  --faint: #9a9284;
+  --hair: #e6e1d6;
+  --hair-strong: #d8d2c3;
+  --laurel: #46584c;
+  --serif: "EB Garamond", Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sidebar-w: 264px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--body);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: #e9e1cd; color: var(--ink); }
+
+a { color: inherit; text-decoration: none; }
+
+/* ——— Sidebar ——— */
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  padding: 56px 44px 40px;
+  border-right: 1px solid var(--hair);
+  display: flex;
+  flex-direction: column;
+}
+
+.brand { display: block; }
+
+.brand-dove {
+  width: 44px;
+  height: auto;
+  color: var(--ink);
+  display: block;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
+}
+
+.brand:hover .brand-dove { transform: translateX(3px) translateY(-2px); }
+
+.brand-name {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.brand-greek {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--faint);
+  letter-spacing: .04em;
+}
+
+.nav {
+  margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav a {
+  display: block;
+  padding: 13px 2px;
+  border-top: 1px solid var(--hair);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  color: var(--muted);
+  transition: color .2s, padding-left .25s cubic-bezier(.2,.7,.2,1);
+}
+
+.nav a:last-child { border-bottom: 1px solid var(--hair); }
+
+.nav a:hover { color: var(--ink); padding-left: 8px; }
+
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.nav a[aria-current="page"]::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background: var(--ink);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--faint);
+  line-height: 2;
+}
+
+.sidebar-foot span { display: block; }
+
+/* ——— Content ——— */
+
+main {
+  margin-left: var(--sidebar-w);
+  display: flex;
+  justify-content: center;
+}
+
+.content {
+  width: 100%;
+  max-width: 660px;
+  padding: 104px 48px 140px;
+  animation: rise .6s cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content { animation: none; }
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1 {
+  margin-top: 16px;
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 48px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: .002em;
+  color: var(--ink);
+}
+
+.lede {
+  margin-top: 22px;
+  font-size: 17px;
+  line-height: 1.78;
+  color: var(--body);
+}
+
+section {
+  margin-top: 64px;
+  padding-top: 44px;
+  border-top: 1px solid var(--hair);
+}
+
+h2 {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+section p { margin-top: 16px; }
+section p:first-of-type { margin-top: 22px; }
+
+.gk {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1em;
+  letter-spacing: .01em;
+}
+
+strong { font-weight: 500; color: var(--ink); }
+
+.inline-link {
+  color: var(--ink);
+  border-bottom: 1px solid var(--hair-strong);
+  transition: border-color .2s;
+}
+
+.inline-link:hover { border-color: var(--ink); }
+
+/* ——— Epigraph ——— */
+
+.epigraph {
+  margin-top: 88px;
+  text-align: center;
+}
+
+.epigraph .dove-sm {
+  width: 30px;
+  height: auto;
+  color: var(--faint);
+  margin: 0 auto 18px;
+  display: block;
+}
+
+.epigraph blockquote {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.epigraph cite {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ——— General Partner ——— */
+
+.gp {
+  margin-top: 30px;
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+}
+
+.portrait { width: 216px; flex-shrink: 0; }
+
+.portrait-img,
+.portrait-ph {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--hair-strong);
+  display: block;
+}
+
+.portrait-img {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04);
+}
+
+.portrait-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portrait-ph svg {
+  width: 54%;
+  height: auto;
+  color: var(--ink);
+  opacity: .1;
+}
+
+.portrait-caption {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: .05em;
+  color: var(--faint);
+  line-height: 1.6;
+}
+
+.gp-bio h3 {
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gp-bio .role {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.gp-bio p { margin-top: 16px; }
+
+/* ——— Portfolio cards ——— */
+
+.cards {
+  margin-top: 40px;
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  display: block;
+  padding: 26px 28px 24px;
+  border: 1px solid var(--hair-strong);
+  background: rgba(255, 255, 255, .25);
+  transition: border-color .25s, background .25s;
+}
+
+.card:hover { border-color: var(--ink); background: rgba(255, 255, 255, .55); }
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.card-name {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.card-arrow {
+  font-size: 15px;
+  color: var(--faint);
+  transition: color .2s, transform .25s;
+}
+
+.card:hover .card-arrow {
+  color: var(--ink);
+  transform: translate(2px, -2px);
+}
+
+.card-desc {
+  margin-top: 7px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.card-domain {
+  margin-top: 16px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.card--open { border-style: dashed; background: transparent; }
+
+.card--open:hover { border-style: solid; }
+
+/* ——— Reach out ——— */
+
+.email-soon {
+  margin-top: 24px;
+  display: inline-block;
+  padding: 13px 22px;
+  border: 1px dashed var(--hair-strong);
+  font-size: 13px;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* ——— 404 ——— */
+
+.lost { text-align: center; padding-top: 18vh; }
+.lost .dove-sm { width: 40px; color: var(--faint); margin: 0 auto 24px; display: block; }
+
+/* ——— Mobile ——— */
+
+@media (max-width: 880px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    padding: 36px 26px 0;
+    border-right: none;
+  }
+
+  .brand-dove { width: 36px; }
+  .brand-name { font-size: 23px; }
+
+  .nav {
+    margin-top: 28px;
+    flex-direction: row;
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .nav a, .nav a:last-child {
+    border: none;
+    padding: 12px 18px 12px 0;
+  }
+
+  .nav a:hover { padding-left: 0; }
+
+  .nav a[aria-current="page"]::before { width: 10px; margin-right: 7px; }
+
+  .sidebar-foot { display: none; }
+
+  main { margin-left: 0; }
+
+  .content { padding: 48px 26px 96px; }
+
+  .gp { flex-direction: column; gap: 28px; }
+  .portrait { width: 200px; }
+}
