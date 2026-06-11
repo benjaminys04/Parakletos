@@ -169,7 +169,7 @@ h1, h2, h3, p, figure { margin: 0; }
   transform: translateZ(0);          /* own compositor layer: steady while scrolling */
 }
 
-.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; }
 
 .brand-home, .brand-star { color: var(--ink); display: block; }
 .brand-home:hover, .brand-star:hover { text-decoration: none; color: var(--ink); }
@@ -185,10 +185,12 @@ h1, h2, h3, p, figure { margin: 0; }
 }
 
 .brand .mark {
-  width: 24px;
+  width: 27px;
   height: auto;
   display: block;
   flex: none;
+  position: relative;
+  top: 2px;
   color: var(--ink);
   transition: transform .45s cubic-bezier(.2, .7, .2, 1);
 }
@@ -456,7 +458,7 @@ section p strong { font-weight: 700; color: var(--ink); }
     border-bottom: 1px solid rgba(255, 255, 255, .55);
     box-shadow: 0 1px 0 var(--lg-edge), 0 14px 44px rgba(22, 20, 15, .04);
   }
-  .brand .mark { width: 20px; }
+  .brand .mark { width: 23px; }
   .brand .word { font-size: 26px; }
   .nav { margin-top: 24px; flex-direction: row; gap: 6px; }
   .nav a { margin-left: 0; padding: 11px 14px; }
