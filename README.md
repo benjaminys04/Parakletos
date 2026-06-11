@@ -1,7 +1,7 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an angel fund investing in the new economy at pre-seed and seed.
-Static HTML/CSS, no build step. Warm off-white & ink; Space Mono throughout, Lora wordmark, EB Garamond for the Greek inscription. Sibling design system to arcophos.com.
+Static HTML/CSS, no build step. Warm off-white & ink; Space Mono throughout, Lora wordmark, EB Garamond for the Greek inscription. Sibling design system to arcophos.com. The mark is an original line-drawn dove after Picasso's 1949 *Dove of Peace* — `assets/dove.svg` (vector) and `assets/dove.png` (1600px, transparent).
 
 ## Structure
 
@@ -12,7 +12,7 @@ reach-out.html    Reach out — founder & LP inbound
 404.html          Not-found page
 styles.css        All styling (design tokens in :root)
 vercel.json       cleanUrls so /portfolio serves portfolio.html
-assets/           dove.svg · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
+assets/           dove.svg · dove.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
 ```
 
 Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: block`, and the

@@ -103,7 +103,7 @@ h1, h2, h3, p, figure { margin: 0; }
 .brand { display: block; color: var(--ink); }
 .brand:hover { text-decoration: none; color: var(--ink); }
 
-.brand .mark { width: 40px; height: auto; display: block; color: var(--ink); }
+.brand .mark { width: 48px; height: auto; display: block; color: var(--ink); }
 
 .brand .word {
   display: block;
@@ -223,7 +223,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 .portrait img { object-fit: cover; }
 
 .portrait-ph { display: flex; align-items: center; justify-content: center; }
-.portrait-ph svg { width: 46%; height: auto; color: var(--ink); opacity: .08; }
+.portrait-ph svg { width: 58%; height: auto; color: var(--ink); opacity: .16; }
 
 .portrait figcaption {
   margin-top: 9px;
@@ -395,7 +395,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* ---------- 404 ---------- */
 
 .lost { padding-top: 14vh; }
-.lost .mark-sm { width: 36px; height: auto; color: var(--soft); display: block; margin-bottom: 26px; }
+.lost .mark-sm { width: 46px; height: auto; color: var(--soft); display: block; margin-bottom: 26px; }
 .lost p { margin-top: 14px; font-size: 14px; color: var(--muted); }
 
 /* ---------- Mobile ---------- */
