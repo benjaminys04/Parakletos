@@ -169,8 +169,10 @@ h1, h2, h3, p, figure { margin: 0; }
   transform: translateZ(0);          /* own compositor layer: steady while scrolling */
 }
 
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
-.brand:hover { text-decoration: none; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 12px; }
+
+.brand-home, .brand-star { color: var(--ink); display: block; }
+.brand-home:hover, .brand-star:hover { text-decoration: none; color: var(--ink); }
 
 .brand .word {
   display: block;
@@ -191,7 +193,7 @@ h1, h2, h3, p, figure { margin: 0; }
   transition: transform .45s cubic-bezier(.2, .7, .2, 1);
 }
 
-.brand:hover .mark { transform: rotate(30deg); }
+.brand-star:hover .mark { transform: rotate(30deg); }
 
 /* nav: floating glass pills, three rows */
 .nav { margin-top: 56px; display: flex; flex-direction: column; gap: 6px; }
