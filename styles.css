@@ -263,7 +263,7 @@ section h2 {
   color: var(--ink);
 }
 
-section p { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+section p { margin-top: 9px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 section p:first-of-type { margin-top: 12px; }
 section p strong { font-weight: 700; color: var(--ink); }
 
@@ -317,7 +317,7 @@ section p strong { font-weight: 700; color: var(--ink); }
   letter-spacing: .16em;
   color: var(--soft);
 }
-.gp-bio p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.gp-bio p { margin-top: 11px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .gp-bio p:first-of-type { margin-top: 14px; }
 
 /* ---------- Epigraph: a sliver of glass ---------- */
