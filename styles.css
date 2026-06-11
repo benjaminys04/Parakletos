@@ -374,7 +374,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* ---------- Portfolio: simple linked list ---------- */
 
 .plist {
-  margin: 24px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
