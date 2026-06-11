@@ -3,7 +3,7 @@
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
 Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent).
 
-Company tiles auto-upgrade: drop official logo files at `assets/logos/gru-space.png`, `assets/logos/human-archive.png`, `assets/logos/vela.png` (or edit the `src` to `.svg`) and they replace the typographic wordmarks instantly.
+The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment.
 
 ## Structure
 
@@ -43,6 +43,5 @@ python3 -m http.server 8000   # from this folder → http://localhost:8000
 
 - **Email** — `reach-out.html`, search `TODO`, swap the placeholder for the live mailto link.
 - **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
-- **Add a portfolio company** — copy a `<a class="tile">…</a>` block in `portfolio.html`; edit the wordmark, description, sector tag, and URL. The grid stays symmetric in pairs (2×2, 3×2, …).
-- **Real company logos** — current tiles use typographic wordmarks (`.wm--*` classes). To use a real logo, replace the `.wm` span with `<img src="assets/logos/name.svg" alt="Name" style="max-width:60%">`.
+- **Add a portfolio company** — copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
