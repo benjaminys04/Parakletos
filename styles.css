@@ -68,7 +68,8 @@
 
 html {
   background: var(--bg);
-  scrollbar-gutter: stable;          /* no layout jump between short/tall pages */
+  overflow-y: scroll;                /* scrollbar always reserved: zero shift between pages */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -79,7 +80,7 @@ body {
   color: var(--ink);
   font-family: var(--mono);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -100,31 +101,20 @@ h1, h2, h3, p, figure { margin: 0; }
   padding: 72px 40px 48px 56px;
 }
 
-.brand { display: block; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
 .brand:hover { text-decoration: none; color: var(--ink); }
-
-.brand .mark { width: 38px; height: auto; display: block; color: var(--ink); }
 
 .brand .word {
   display: block;
-  margin-top: 14px;
   font-family: var(--brand);
   font-weight: 400;
   font-size: 30px;
-  line-height: 1.05;
+  line-height: 1;
   letter-spacing: 0;
   text-transform: lowercase;
 }
 
-.brand .greek {
-  display: block;
-  margin-top: 6px;
-  font-family: var(--greek);
-  font-style: italic;
-  font-size: 14px;
-  letter-spacing: .05em;
-  color: var(--soft);
-}
+.brand .mark { width: 25px; height: auto; display: block; flex: none; color: var(--ink); }
 
 .nav { margin-top: 64px; display: flex; flex-direction: column; }
 
@@ -149,32 +139,29 @@ h1, h2, h3, p, figure { margin: 0; }
 main { margin-left: var(--rail); }
 
 .page {
-  max-width: 760px;
-  padding: 78px 32px 120px 48px;
+  max-width: none;
+  padding: 64px 56px 110px 48px;
 }
 
 h1 {
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -.01em;
-  line-height: 1.4;
-  max-width: 30ch;
+  line-height: 1.35;
 }
 
 .lede {
-  margin-top: 18px;
+  margin-top: 12px;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.55;
   color: var(--ink);
-  max-width: 60ch;
 }
 
 .sub {
-  margin-top: 13px;
+  margin-top: 8px;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 64ch;
 }
 
 .sub em, section p em { font-style: italic; color: var(--ink); }
@@ -183,7 +170,7 @@ h1 {
 
 /* ---------- Sections ---------- */
 
-section { margin-top: 58px; padding-top: 34px; border-top: 1px solid var(--line); }
+section { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); }
 
 section h2 {
   font-size: 11px;
@@ -194,23 +181,23 @@ section h2 {
 }
 
 section p {
-  margin-top: 14px;
+  margin-top: 8px;
   font-size: 14px;
-  line-height: 1.72;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 64ch;
 }
 
-section p:first-of-type { margin-top: 20px; }
+section p:first-of-type { margin-top: 12px; }
 section p strong { font-weight: 700; color: var(--ink); }
 
 /* ---------- The General Partner ---------- */
 
-.gp { margin-top: 26px; display: flex; gap: 34px; align-items: flex-start; }
+.gp { margin-top: 16px; display: flex; gap: 30px; align-items: flex-start; }
 
 .portrait { width: 232px; flex: none; }
 
 .portrait img,
+.portrait-img,
 .portrait-ph {
   width: 100%;
   aspect-ratio: 3 / 4;
@@ -243,12 +230,12 @@ section p strong { font-weight: 700; color: var(--ink); }
   letter-spacing: .16em;
   color: var(--soft);
 }
-.gp-bio p { margin-top: 14px; font-size: 14px; line-height: 1.72; color: var(--muted); max-width: 58ch; }
-.gp-bio p:first-of-type { margin-top: 16px; }
+.gp-bio p { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.gp-bio p:first-of-type { margin-top: 10px; }
 
 /* ---------- Epigraph (chiselled rule, like the Belloc quote) ---------- */
 
-.quote { margin: 64px 0 0; max-width: 70ch; }
+.quote { margin: 44px 0 0; }
 
 .quote p {
   position: relative;
@@ -279,13 +266,12 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 /* ---------- Portfolio tiles (logo grid, hover reveals the case) ---------- */
 
-/* seamless 2×2 lattice — shared hairlines, perfectly symmetric */
+/* seamless lattice: three companies across, shared hairlines */
 .tiles {
-  margin-top: 40px;
+  margin-top: 28px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1px;
-  max-width: 680px;
   background: var(--line);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -361,8 +347,20 @@ section p strong { font-weight: 700; color: var(--ink); }
 .wm--vela  { font-size: 18px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; text-indent: .34em; }
 .wm--open  { font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: var(--soft); }
 
-.tile--open { background: var(--bg); }
+.tile--open {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 120px;
+  background: var(--bg);
+}
 .tile--open .tile-back { background: var(--bg); }
+
+.tile-logo {
+  display: block;
+  max-width: 64%;
+  max-height: 48%;
+  margin: 0 auto;
+}
 
 /* touch devices: no hover — show everything, stacked */
 @media (hover: none) {
@@ -402,7 +400,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 @media (max-width: 880px) {
   .sidebar { position: static; width: auto; padding: 44px 24px 0; }
-  .brand .mark { width: 34px; }
+  .brand .mark { width: 21px; }
   .brand .word { font-size: 26px; }
   .nav { margin-top: 30px; flex-direction: row; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .nav a, .nav a:last-child { border: none; padding: 12px 22px 12px 0; }
