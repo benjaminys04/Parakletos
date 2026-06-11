@@ -168,7 +168,7 @@ h1, h2, h3, p, figure { margin: 0; }
 
 main { margin-left: var(--rail); }
 
-.page { padding: 64px 64px 110px 48px; }
+.page { max-width: 1080px; padding: 64px 64px 110px 48px; }
 
 h1 {
   font-size: 30px;
@@ -366,11 +366,9 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 .tile-logo {
   display: block;
-  max-width: 60%;
-  max-height: 44%;
+  max-width: 56%;
+  max-height: 50%;
   margin: 0 auto;
-  filter: grayscale(1);
-  opacity: .92;
 }
 
 /* typographic wordmarks: stand-ins until official files land in assets/logos/ */
