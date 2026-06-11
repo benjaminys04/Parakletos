@@ -227,6 +227,7 @@ h1 {
 /* ---------- Sections ---------- */
 
 section { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.page > section:first-child { margin-top: 0; padding-top: 0; border-top: none; }
 
 section h2 {
   font-size: 11px;
