@@ -96,6 +96,17 @@
 
 /* ---------- Base ---------- */
 
+/* cross-document view transitions: page switches crossfade
+   instead of flashing (progressive enhancement; ignored by
+   browsers that don't support it) */
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
 * { box-sizing: border-box; }
 
 html {
