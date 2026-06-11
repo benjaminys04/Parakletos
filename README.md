@@ -1,7 +1,9 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Warm off-white & ink; Space Mono throughout, Lora wordmark, EB Garamond for the Greek inscription. Sibling design system to arcophos.com. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent).
+Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent).
+
+Company tiles auto-upgrade: drop official logo files at `assets/logos/gru-space.png`, `assets/logos/human-archive.png`, `assets/logos/vela.png` (or edit the `src` to `.svg`) and they replace the typographic wordmarks instantly.
 
 ## Structure
 
