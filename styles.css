@@ -298,7 +298,13 @@ section p strong { font-weight: 700; color: var(--ink); }
 .portrait-ph svg { width: 38%; height: auto; color: var(--ink); opacity: .07; }
 
 .gp-bio { padding-top: 2px; }
-.gp-bio h3 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.gp-bio h3 {
+  font-family: var(--brand);
+  font-style: italic;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: .005em;
+}
 .gp-bio .role {
   margin-top: 4px;
   font-size: 10.5px;
