@@ -1,6 +1,6 @@
 # Parakletos · parakletos.vc
 
-The website of Parakletos Ventures — an angel fund investing in the new economy at pre-seed and seed.
+The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
 Static HTML/CSS, no build step. Warm off-white & ink; Space Mono throughout, Lora wordmark, EB Garamond for the Greek inscription. Sibling design system to arcophos.com. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent).
 
 ## Structure
