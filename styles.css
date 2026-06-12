@@ -231,7 +231,7 @@ h1, h2, h3, p, figure { margin: 0; }
 
 main { margin-left: var(--rail); }
 
-.page { max-width: 1080px; padding: 32px 64px 32px 48px; }
+.page { max-width: 1080px; padding: 32px 64px 40px 48px; }
 .page--low { padding-top: 52px; padding-bottom: 52px; }
 
 h1 {
