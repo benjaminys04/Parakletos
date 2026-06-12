@@ -41,7 +41,7 @@ python3 -m http.server 8000   # from this folder → http://localhost:8000
 
 ## Editing guide
 
-- **Email** — `reach-out.html`, search `TODO`, swap the placeholder for the live mailto link.
+- **Email** — `reach-out.html`, the mailto link (currently benjamin@parakletos.vc).
 - **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
 - **Add a portfolio company** — copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
