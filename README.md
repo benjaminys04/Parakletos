@@ -1,3 +1,4 @@
+
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
