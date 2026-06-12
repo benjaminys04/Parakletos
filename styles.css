@@ -231,8 +231,8 @@ h1, h2, h3, p, figure { margin: 0; }
 
 main { margin-left: var(--rail); }
 
-.page { max-width: 1080px; padding: 32px 64px 110px 48px; }
-.page--low { padding-top: 52px; }
+.page { max-width: 1080px; padding: 32px 64px 32px 48px; }
+.page--low { padding-top: 52px; padding-bottom: 52px; }
 
 h1 {
   font-family: var(--brand);
@@ -452,7 +452,7 @@ section p strong { font-weight: 700; color: var(--ink); }
   .nav { margin-top: 24px; flex-direction: row; gap: 6px; }
   .nav a { margin-left: 0; padding: 11px 14px; }
   main { margin-left: 0; }
-  .page { padding: 26px 24px 96px; }
+  .page { padding: 26px 24px 26px; }
   h1 { font-size: 27px; }
   .gp { flex-direction: column; align-items: flex-start; gap: 24px; }
   .portrait { width: 200px; }
