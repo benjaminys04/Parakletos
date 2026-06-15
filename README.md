@@ -13,9 +13,14 @@ index.html        About (home) — the name, the Girard thesis, the GP
 portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
 reach-out.html    Reach out — founder & LP inbound
 404.html          Not-found page
-styles.css        All styling (design tokens in :root)
+styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
 vercel.json       cleanUrls so /portfolio serves portfolio.html
 assets/           star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
+
+scripts/          Translation pipeline (langs.mjs · localize.mjs · translate.mjs)
+translations/     hashes.json — content-hash cache so only changed pages re-translate
+ch/ gr/ lt/ hb/   Auto-generated translated pages — DO NOT edit by hand (overwritten)
+tr/ es/ de/ ar/   (these are regenerated from the English source on every push)
 ```
 
 Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: block`, and the
@@ -39,6 +44,41 @@ python3 -m http.server 8000   # from this folder → http://localhost:8000
 3. **Import into Vercel.** vercel.com/new → Import `parakletos` → Framework Preset: **Other** → leave Build Command and Output Directory empty → **Deploy**.
 4. **Attach the domain.** Project → Settings → Domains → Add → `parakletos.vc` (bought through Vercel, so it connects instantly). Add `www.parakletos.vc` and let it redirect.
 5. **Ship changes.** Any push to `main` auto-deploys.
+
+## Translations (auto-updating)
+
+Every page is published in eight languages at a URL suffix you can copy and forward:
+
+| Language | URL | Language | URL |
+|---|---|---|---|
+| Chinese (简体) | `parakletos.vc/ch` | Turkish | `parakletos.vc/tr` |
+| Greek | `parakletos.vc/gr` | Spanish | `parakletos.vc/es` |
+| Latin | `parakletos.vc/lt` | German | `parakletos.vc/de` |
+| Hebrew | `parakletos.vc/hb` | Arabic | `parakletos.vc/ar` |
+
+Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakletos.vc/ar/reach-out`.
+
+**How auto-update works.** The translated pages are *generated from the English source* — you never edit them by hand. When you push a change to `index.html`, `portfolio.html`, or `reach-out.html`, the **Translate** GitHub Action ([.github/workflows/translate.yml](.github/workflows/translate.yml)) runs `scripts/translate.mjs`, which:
+
+1. Hashes each English page and compares it to `translations/hashes.json`. **Only pages that actually changed are re-translated** (so a typo fix in one page doesn't re-translate the other two — and costs nothing for unchanged pages).
+2. Translates changed pages into all eight languages with the Claude API, preserving the brand, the Greek παράκλητος, names, company names, and the email.
+3. Rewrites paths/`lang`/`dir`/canonical deterministically in [scripts/localize.mjs](scripts/localize.mjs), writes `ch/…`, `gr/…`, etc., and commits them back to `main`.
+
+Vercel then deploys the committed files as plain static HTML. **Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
+
+### One-time setup
+The Action needs an Anthropic API key:
+1. Get a key at console.anthropic.com.
+2. In the GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**.
+3. Name it `ANTHROPIC_API_KEY`, paste the key, save.
+
+That's it. To force a full re-translation (e.g. after editing the prompt), bump `PIPELINE_VERSION` in [scripts/translate.mjs](scripts/translate.mjs) or run the Action manually (Actions tab → Translate → **Run workflow**).
+
+### To add or remove a language
+Edit the single `LANGS` table in [scripts/langs.mjs](scripts/langs.mjs), and add the new folder name to the `git add` line in the workflow. Nothing else.
+
+### Local use (optional)
+Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate` (only changed pages) or `npm run translate:force` (everything). `npm run translate:check` reports stale pages without calling the API.
 
 ## Editing guide
 

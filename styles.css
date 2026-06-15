@@ -461,3 +461,79 @@ section p strong { font-weight: 700; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ————————————————————————————————————————————————————————
+   Translations (auto-generated /ch /gr /lt /hb /tr /es /de /ar)
+   The self-hosted woff2 fonts are Latin-only; for non-Latin
+   scripts we hand the body and headings a system stack that has
+   the glyphs, so nothing falls back to an ugly default. The
+   "parakletos" wordmark stays Lora/Latin everywhere — it is the
+   logo, not translated copy.
+———————————————————————————————————————————————————————— */
+
+/* CJK */
+html[lang^="zh"] body {
+  font-family: 'Space Mono', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace, monospace;
+}
+html[lang^="zh"] h1,
+html[lang^="zh"] section h2,
+html[lang^="zh"] .gp-bio h3 {
+  font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", var(--brand);
+}
+
+/* Hebrew */
+html[lang="he"] body {
+  font-family: 'Space Mono', "SF Hebrew", "Arial Hebrew", "Noto Sans Hebrew", ui-monospace, monospace;
+}
+html[lang="he"] h1,
+html[lang="he"] section h2,
+html[lang="he"] .gp-bio h3 {
+  font-family: "Frank Ruehl CLM", "Noto Serif Hebrew", Georgia, serif;
+}
+
+/* Arabic */
+html[lang="ar"] body {
+  font-family: 'Space Mono', "SF Arabic", "Geeza Pro", "Noto Sans Arabic", ui-monospace, monospace;
+}
+html[lang="ar"] h1,
+html[lang="ar"] section h2,
+html[lang="ar"] .gp-bio h3 {
+  font-family: "Noto Naskh Arabic", "Amiri", "Times New Roman", serif;
+}
+
+/* ---------- Right-to-left (Arabic, Hebrew): mirror the chrome ---------- */
+
+[dir="rtl"] .sidebar {
+  left: auto;
+  right: 0;
+  padding: 64px 48px 48px 36px;
+  border-right: none;
+  border-left: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: -1px 0 0 var(--lg-edge), -14px 0 44px rgba(22, 20, 15, .04);
+}
+
+[dir="rtl"] main { margin-left: 0; margin-right: var(--rail); }
+[dir="rtl"] .page { padding: 32px 48px 40px 64px; }
+[dir="rtl"] .page--low { padding-top: 52px; padding-bottom: 52px; }
+
+[dir="rtl"] .nav a { margin-left: 0; margin-right: -14px; }
+
+[dir="rtl"] .plist li { padding: 9px 24px 9px 0; }
+[dir="rtl"] .plist li::before { left: auto; right: 2px; }
+[dir="rtl"] .plist .stage { margin-left: 0; margin-right: 12px; }
+
+[dir="rtl"] .quote p { padding: 1px 20px 1px 0; }
+[dir="rtl"] .quote p::before { left: auto; right: 0; }
+[dir="rtl"] .quote::after { left: auto; right: -20%; transform: rotate(-16deg); }
+
+@media (max-width: 880px) {
+  [dir="rtl"] .sidebar {
+    padding: 44px 24px 20px;
+    border-left: none;
+    border-bottom: 1px solid rgba(255, 255, 255, .55);
+    box-shadow: 0 1px 0 var(--lg-edge), 0 14px 44px rgba(22, 20, 15, .04);
+  }
+  [dir="rtl"] main { margin-right: 0; }
+  [dir="rtl"] .page { padding: 26px 24px 26px; }
+  [dir="rtl"] .nav a { margin-right: 0; }
+}
