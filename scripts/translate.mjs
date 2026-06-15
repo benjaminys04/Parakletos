@@ -73,7 +73,11 @@ Here is the page (${page}):
 async function translateOne(client, srcHtml, langEntry, page) {
   const msg = await client.messages.create({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
+    // Adaptive thinking: this is nuanced literary/theological translation, so
+    // let the model reason before committing. Thinking lives in separate
+    // `thinking` blocks; the text extraction below ignores them.
+    thinking: { type: 'adaptive' },
     messages: [
       { role: 'user', content: PROMPT(langEntry.endonym, page) + srcHtml },
     ],

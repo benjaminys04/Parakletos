@@ -10,6 +10,6 @@
     "translate:check": "node scripts/translate.mjs --check"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.32.1"
+    "@anthropic-ai/sdk": "latest"
   }
 }
