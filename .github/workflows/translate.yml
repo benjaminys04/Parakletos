@@ -1,0 +1,59 @@
+name: Translate
+
+# Auto-translates the site whenever an English source page (or the
+# translation pipeline itself) changes on main, then commits the
+# regenerated /ch, /gr, /lt, /hb, /tr, /es, /de, /ar pages back.
+#
+# The generated language folders are intentionally NOT in `paths`,
+# so the commit this workflow pushes does not re-trigger it.
+#
+# Setup (one time): repo → Settings → Secrets and variables → Actions
+#   → New repository secret → name ANTHROPIC_API_KEY, value <your key>.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'portfolio.html'
+      - 'reach-out.html'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:   # lets you trigger a full re-run by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: npm install
+
+      - name: Translate changed pages
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/translate.mjs
+
+      - name: Commit translations
+        run: |
+          git config user.name  "parakletos-translator[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add ch gr lt hb tr es de ar translations/hashes.json
+          if git diff --cached --quiet; then
+            echo "No translation changes to commit."
+          else
+            git commit -m "Auto-translate: sync language pages with source"
+            git push
+          fi
