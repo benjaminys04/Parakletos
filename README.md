@@ -64,7 +64,12 @@ Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakleto
 2. Translates changed pages into all eight languages with the Claude API, preserving the brand, the Greek παράκλητος, names, company names, and the email.
 3. Rewrites paths/`lang`/`dir`/canonical deterministically in [scripts/localize.mjs](scripts/localize.mjs), writes `ch/…`, `gr/…`, etc., and commits them back to `main`.
 
-Vercel then deploys the committed files as plain static HTML. **Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
+**Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
+
+**Deploying the translations.** One catch: a commit pushed by the Action's built-in `GITHUB_TOKEN` does **not** trigger a Vercel deployment (a GitHub security behavior), so the regenerated language pages don't go live on their own. Two ways to publish them:
+
+- **Manual (current setup):** after the Action commits, push any commit yourself (e.g. `git commit --allow-empty -m "deploy" && git push`) — a normal user push *does* trigger a Vercel deploy, and since deploys are atomic it publishes all eight languages at once.
+- **Fully automatic (optional):** add a [Vercel Deploy Hook](https://vercel.com/docs/deploy-hooks) URL as a `VERCEL_DEPLOY_HOOK_URL` GitHub secret and `curl -X POST "$VERCEL_DEPLOY_HOOK_URL"` as a final step in the workflow. Then translation edits deploy with no manual step.
 
 ### One-time setup
 The Action needs an Anthropic API key:
@@ -75,7 +80,7 @@ The Action needs an Anthropic API key:
 That's it. To force a full re-translation (e.g. after editing the prompt), bump `PIPELINE_VERSION` in [scripts/translate.mjs](scripts/translate.mjs) or run the Action manually (Actions tab → Translate → **Run workflow**).
 
 ### To add or remove a language
-Edit the single `LANGS` table in [scripts/langs.mjs](scripts/langs.mjs), and add the new folder name to the `git add` line in the workflow. Nothing else.
+Edit the single `LANGS` table in [scripts/langs.mjs](scripts/langs.mjs) and add the new folder name to the `git add` line in the workflow. If the new language uses a non-Latin or right-to-left script, also add a font/direction block in [styles.css](styles.css) (see the existing CJK/Hebrew/Arabic rules).
 
 ### Local use (optional)
 Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate` (only changed pages) or `npm run translate:force` (everything). `npm run translate:check` reports stale pages without calling the API.

@@ -3,9 +3,13 @@
 //
 // Each entry maps a URL folder (the suffix Benjamin forwards,
 // e.g. /ch) to its BCP-47 lang code, writing direction, and the
-// endonym used when instructing the translator. Used by both the
-// build-time translator (scripts/translate.mjs) and the GitHub
-// Action. To add a language: add one row here — nothing else.
+// endonym used when instructing the translator. Imported by
+// scripts/translate.mjs and scripts/localize.mjs.
+//
+// To add a language: (1) add a row here, (2) add its folder to the
+// `git add` line in .github/workflows/translate.yml, and (3) if it's
+// a new script (CJK / RTL / etc.), add a font + direction block in
+// styles.css.
 // ————————————————————————————————————————————————————————
 
 export const SOURCE_PAGES = ['index.html', 'portfolio.html', 'reach-out.html'];

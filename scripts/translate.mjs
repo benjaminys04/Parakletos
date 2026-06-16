@@ -9,7 +9,7 @@
 // costs zero tokens for it.
 //
 // Run by .github/workflows/translate.yml on every push that edits
-// a source page, style, or this script. Requires ANTHROPIC_API_KEY.
+// a source page or the pipeline scripts. Requires ANTHROPIC_API_KEY.
 //
 //   node scripts/translate.mjs            # translate what changed
 //   node scripts/translate.mjs --force    # re-translate everything
@@ -24,7 +24,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { LANGS, SOURCE_PAGES } from './langs.mjs';
 import { localize } from './localize.mjs';
 
-// Bump when the prompt or localization logic changes, to invalidate every cache entry.
+// Identity of the current pipeline. Bump to FORCE re-translation of every
+// page (invalidates all cache entries) — e.g. after a prompt change you want
+// applied to existing pages. Backward-compatible tweaks can leave it as-is;
+// the new prompt then applies the next time a page's source changes.
 const PIPELINE_VERSION = '1';
 
 const MODEL = 'claude-opus-4-8';
@@ -47,8 +50,8 @@ function readHashes() {
   }
 }
 
-// What never changes between languages: the brand name, proper nouns,
-// the Greek lemma, portfolio company names, the email, code/markup.
+// The translation prompt. The source HTML is appended to this string; the
+// model returns the full translated document, which localize() then normalizes.
 const PROMPT = (endonym, page) => `You are an expert literary translator. Translate the following HTML page from English into ${endonym}.
 
 This is the website of Parakletos Ventures, a venture capital fund. The prose is deliberate, literary, and theologically precise (René Girard, mimetic desire, the Paraclete of the Gospel of John). Translate the MEANING faithfully and with equal elegance — never a flat, literal, machine rendering. Preserve tone, rhythm, emphasis, and register. For "${endonym}", use the natural, idiomatic phrasing an educated native reader would expect.
@@ -61,7 +64,7 @@ Strict rules:
    - the wordmark "parakletos" (the <span class="word">) and the brand/domain "Parakletos", "parakletos.vc"
    - the Greek word inside <span class="gk">παράκλητος</span>
    - proper nouns and names: Benjamin Shi, René Girard, General Atlantic, Sonoma Brands Capital, FACT Capital, University of Pennsylvania, Huntsman Program
-   - portfolio company names: GRU Space, Human Archive, Vela
+   - every portfolio company name (the linked text in the portfolio list, e.g. GRU Space, Vela) — these are brand names; keep each one in its original form
    - the email address benjamin@parakletos.vc
 5. "Gospel of John" / "the Paraclete" / "the Spirit" etc. ARE to be translated, using the established ecclesiastical/biblical terminology of the target language (e.g. the canonical name of that Gospel and of the Paraclete in that language's scripture and tradition).
 6. Where the English plays on the literal sense of παράκλητος ("the one called alongside to help", advocate, comforter, counselor), preserve that wordplay as closely as the target language allows.

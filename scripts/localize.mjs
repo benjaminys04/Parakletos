@@ -7,6 +7,8 @@
 // can never drift, regardless of what the model returns.
 // ————————————————————————————————————————————————————————
 
+import { SOURCE_PAGES } from './langs.mjs';
+
 // Map a source filename to its clean URL path inside a language folder.
 // index.html → /ch , portfolio.html → /ch/portfolio , reach-out.html → /ch/reach-out
 export function cleanPath(dir, page) {
@@ -33,13 +35,13 @@ export function localize(html, langEntry, page) {
   );
 
   // 3) Internal nav / brand links → clean, language-scoped, absolute.
-  const linkMap = {
-    'index.html': cleanPath(dir, 'index.html'),
-    'portfolio.html': cleanPath(dir, 'portfolio.html'),
-    'reach-out.html': cleanPath(dir, 'reach-out.html'),
-  };
+  //    Driven by SOURCE_PAGES so the page list lives in exactly one place.
+  const linkMap = Object.fromEntries(
+    SOURCE_PAGES.map((p) => [p, cleanPath(dir, p)])
+  );
+  const linkAlternation = SOURCE_PAGES.map((p) => p.replace(/\./g, '\\.')).join('|');
   out = out.replace(
-    /\bhref="(index\.html|portfolio\.html|reach-out\.html)"/gi,
+    new RegExp(`\\bhref="(${linkAlternation})"`, 'gi'),
     (_m, target) => `href="${linkMap[target.toLowerCase()]}"`
   );
 
