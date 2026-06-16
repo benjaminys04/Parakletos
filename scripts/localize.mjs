@@ -45,6 +45,29 @@ export function localize(html, langEntry, page) {
     (_m, target) => `href="${linkMap[target.toLowerCase()]}"`
   );
 
+  // 3b) Sidebar nav labels → the canonical per-language strings, so the
+  //     sidebar is byte-identical on every page (no per-page translation
+  //     drift). Scoped to the <nav> block so the brand link — which shares
+  //     the "/<dir>" href — is never touched. aria-current stays intact.
+  if (langEntry.nav) {
+    const labelFor = {
+      [cleanPath(dir, 'index.html')]: langEntry.nav.about,
+      [cleanPath(dir, 'portfolio.html')]: langEntry.nav.portfolio,
+      [cleanPath(dir, 'reach-out.html')]: langEntry.nav.reachOut,
+    };
+    out = out.replace(
+      /(<nav\b[^>]*class="nav"[^>]*>)([\s\S]*?)(<\/nav>)/i,
+      (_m, open, inner, close) => {
+        const fixed = inner.replace(
+          /(<a\s+href="([^"]+)"[^>]*>)[\s\S]*?(<\/a>)/gi,
+          (am, aOpen, href, aClose) =>
+            labelFor[href] != null ? `${aOpen}${labelFor[href]}${aClose}` : am
+        );
+        return `${open}${fixed}${close}`;
+      }
+    );
+  }
+
   // 4) canonical + og:url → the localized URL.
   const localUrl = `https://parakletos.vc${cleanPath(dir, page)}`;
   out = out.replace(
