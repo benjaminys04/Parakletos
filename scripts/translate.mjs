@@ -68,6 +68,7 @@ Strict rules:
    - the email address benjamin@parakletos.vc
 5. "Gospel of John" / "the Paraclete" / "the Spirit" etc. ARE to be translated, using the established ecclesiastical/biblical terminology of the target language (e.g. the canonical name of that Gospel and of the Paraclete in that language's scripture and tradition).
 6. Where the English plays on the literal sense of παράκλητος ("the one called alongside to help", advocate, comforter, counselor), preserve that wordplay as closely as the target language allows.
+7. Translate EVERY section heading (<h2>) into the target language — never leave one in English. In particular, render "Limited partners" and "Email" using the target language's own term (the abbreviation "LP" may stay in body prose).
 
 Here is the page (${page}):
 
