@@ -2,7 +2,7 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent).
+Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to Girard's *I See Satan Fall Like Lightning* on archive.org.
 
 The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment.
 
@@ -11,7 +11,7 @@ The portfolio is a simple linked list: company name (links to their site) plus t
 ```
 index.html        About (home) — the name, the Girard thesis, the GP
 portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
-reach-out.html    Reach out — founder & LP inbound
+reach-out.html    — (nav shows a bare em dash) · Doré's Celestial Rose, nothing else
 404.html          Not-found page
 styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
 vercel.json       cleanUrls so /portfolio serves portfolio.html
@@ -87,7 +87,7 @@ Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate`
 
 ## Editing guide
 
-- **Email** — `reach-out.html`, the mailto link (currently benjamin@parakletos.vc).
+- **The rose** — `reach-out.html` is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
 - **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
 - **Add a portfolio company** — copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
