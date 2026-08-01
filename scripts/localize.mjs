@@ -10,7 +10,7 @@
 import { SOURCE_PAGES } from './langs.mjs';
 
 // Map a source filename to its clean URL path inside a language folder.
-// index.html → /ch , portfolio.html → /ch/portfolio , reach-out.html → /ch/reach-out
+// index.html → /ch , portfolio.html → /ch/portfolio , -.html → /ch/-
 export function cleanPath(dir, page) {
   if (page === 'index.html') return `/${dir}`;
   return `/${dir}/${page.replace(/\.html$/, '')}`;
@@ -53,7 +53,7 @@ export function localize(html, langEntry, page) {
     const labelFor = {
       [cleanPath(dir, 'index.html')]: langEntry.nav.about,
       [cleanPath(dir, 'portfolio.html')]: langEntry.nav.portfolio,
-      [cleanPath(dir, 'reach-out.html')]: langEntry.nav.reachOut,
+      [cleanPath(dir, '-.html')]: langEntry.nav.rose,
     };
     out = out.replace(
       /(<nav\b[^>]*class="nav"[^>]*>)([\s\S]*?)(<\/nav>)/i,

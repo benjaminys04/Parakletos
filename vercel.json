@@ -1,4 +1,12 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/reach-out", "destination": "/-", "permanent": true },
+    {
+      "source": "/:lang(ch|gr|lt|hb|tr|es|de|ar)/reach-out",
+      "destination": "/:lang/-",
+      "permanent": true
+    }
+  ]
 }
