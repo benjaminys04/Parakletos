@@ -127,7 +127,7 @@ export function applyEdits(html, { edits = {}, title, description } = {}, plainS
   if (typeof description === 'string' && description.trim()) {
     next = next.replace(
       /(<meta name="description" content=")[^"]*(")/,
-      (_, a, b) => `${a}${escAttr(description.trim()).replaceAll('&quot;', '&#34;')}${b}`,
+      (_, a, b) => `${a}${escAttr(description.trim())}${b}`,
     );
   }
   return next;

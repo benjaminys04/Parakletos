@@ -13,7 +13,7 @@
     /* ——— admin chrome, on top of the site's liquid-glass tokens ——— */
     .adm-wrap { max-width: 800px; margin: 0 auto; padding: 34px 20px 140px; }
 
-    .adm-top { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+    .adm-top { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
     .adm-top .mark { width: 22px; height: 22px; color: var(--ink); flex: none; }
     .adm-top .word {
       /* identical voice to the site's wordmark: Lora Medium Italic, capital P */
@@ -325,7 +325,7 @@
         view.href = 'https://parakletos.vc/' + (page.path === 'index.html' ? '' : page.path.replace('.html', ''));
         view.target = '_blank';
         view.rel = 'noopener';
-        head.append(view, el('span', 'spacer'));
+        head.append(view);
         card.append(head);
 
         page._fields = [];
@@ -349,6 +349,13 @@
             block._baseline = input.innerHTML; // browser-normalized
             input.addEventListener('keydown', (e) => {
               if (e.key === 'Enter') e.preventDefault();
+            });
+            // Paste as plain text: styled paste would LOOK formatted here but
+            // the server strips foreign markup on publish — keep them honest.
+            input.addEventListener('paste', (e) => {
+              e.preventDefault();
+              const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+              document.execCommand('insertText', false, text.replace(/\s+/g, ' '));
             });
           }
           input.addEventListener('input', () => {
@@ -436,7 +443,12 @@
           method: 'PUT',
           body: JSON.stringify({ path: page.path, sha: page.sha, ...diff }),
         });
-        if (r.sha) page.sha = r.sha;
+        if (r.sha) {
+          page.sha = r.sha;
+          // portfolio.html backs BOTH editors — keep the investments card's
+          // concurrency sha in step or its next publish would 409.
+          if (page.path === 'portfolio.html') state.inv.sha = r.sha;
+        }
         page._fields.forEach((b) => {
           b._baseline = current(b, b._input);
           b._field.classList.remove('dirty');
@@ -448,6 +460,7 @@
       } catch (e) {
         note.textContent = '';
         btn.disabled = false;
+        if (e.status === 401) { toast('Your session expired — sign in again.', true); return start(); }
         toast(e.message, true);
       }
     }
@@ -512,11 +525,17 @@
           method: 'PUT',
           body: JSON.stringify({ items: state.inv.items, sha: state.inv.sha }),
         });
-        if (r.sha) state.inv.sha = r.sha;
+        if (r.sha) {
+          state.inv.sha = r.sha;
+          // same file as the Portfolio wording card — keep its sha in step
+          const pf = state.pages.find((p) => p.path === 'portfolio.html');
+          if (pf) pf.sha = r.sha;
+        }
         state.inv.baseline = JSON.stringify(state.inv.items);
         toast('Portfolio published — live in about a minute; translations follow automatically.');
       } catch (e) {
         btn.disabled = false;
+        if (e.status === 401) { toast('Your session expired — sign in again.', true); return start(); }
         toast(e.message, true);
       }
     });
