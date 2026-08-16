@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Parakletos Ventures — static site + build-time translation pipeline.",
+  "description": "Parakletos Ventures \u2014 static site + build-time translation pipeline.",
   "scripts": {
     "translate": "node scripts/translate.mjs",
     "translate:force": "node scripts/translate.mjs --force",
     "translate:check": "node scripts/translate.mjs --check"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "latest"
+    "@anthropic-ai/sdk": "latest",
+    "@vercel/edge": "^1.2.1"
   }
 }

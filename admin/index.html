@@ -15,7 +15,11 @@
 
     .adm-top { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
     .adm-top .mark { width: 22px; height: 22px; color: var(--ink); flex: none; }
-    .adm-top .word { font-family: var(--brand); font-size: 21px; letter-spacing: .02em; }
+    .adm-top .word {
+      /* identical voice to the site's wordmark: Lora Medium Italic, capital P */
+      font-family: var(--brand); font-style: italic; font-weight: 500;
+      font-size: 21px; letter-spacing: .02em; text-transform: capitalize;
+    }
     .adm-top .tag {
       font-size: 11px; text-transform: uppercase; letter-spacing: .18em;
       color: var(--accent); border: 1px solid var(--line); border-radius: 999px;

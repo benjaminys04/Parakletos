@@ -16,7 +16,7 @@ portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
 404.html          Not-found page
 styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
 vercel.json       cleanUrls so /portfolio serves portfolio.html · /reach-out redirects
-                  + host rules that serve the admin portal on admin.parakletos.vc
+middleware.js     Edge routing: admin.parakletos.vc serves the portal at its bare root
 assets/           star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
 
 admin/            The admin portal UI (served at admin.parakletos.vc, and /admin)
@@ -126,6 +126,7 @@ HMAC-signed httpOnly cookies (30 days). Everything fails closed.
 | `SESSION_SECRET` | ≥32 random chars; rotating it signs everyone out |
 | `GH_TOKEN` | Fine-grained PAT, this repo only, Contents read/write — the same value as the `PARAKLETOS_ADMIN_TOKEN` Actions secret |
 
-The `/admin` path on parakletos.vc redirects to `admin.parakletos.vc` (host rules in
-`vercel.json`); the subdomain must be attached to the Vercel project under
-Settings → Domains.
+`middleware.js` routes the hosts: **admin.parakletos.vc serves the portal at `/`**
+(edge middleware beats the filesystem, so the main index can't shadow it), its stray
+`/admin` path canonicalizes to `/`, and `parakletos.vc/admin` hops to the subdomain.
+The subdomain is attached to the Vercel project under Settings → Domains.
