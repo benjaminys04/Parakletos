@@ -11,10 +11,11 @@ The portfolio is a simple linked list: company name (links to their site) plus t
 ```
 index.html        About (home) — the name, the Girard thesis, the GP
 portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
-reach-out.html    — (nav shows a bare em dash) · Doré's Celestial Rose, nothing else
+-.html            — (nav shows a bare em dash) · Doré's Celestial Rose, nothing else
+                  served at /- ; the old /reach-out 308s here (vercel.json)
 404.html          Not-found page
 styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
-vercel.json       cleanUrls so /portfolio serves portfolio.html
+vercel.json       cleanUrls so /portfolio serves portfolio.html · /reach-out redirects
 assets/           star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
 
 scripts/          Translation pipeline (langs.mjs · localize.mjs · translate.mjs)
@@ -56,9 +57,9 @@ Every page is published in eight languages at a URL suffix you can copy and forw
 | Latin | `parakletos.vc/lt` | German | `parakletos.vc/de` |
 | Hebrew | `parakletos.vc/hb` | Arabic | `parakletos.vc/ar` |
 
-Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakletos.vc/ar/reach-out`.
+Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakletos.vc/ar/-`.
 
-**How auto-update works.** The translated pages are *generated from the English source* — you never edit them by hand. When you push a change to `index.html`, `portfolio.html`, or `reach-out.html`, the **Translate** GitHub Action ([.github/workflows/translate.yml](.github/workflows/translate.yml)) runs `scripts/translate.mjs`, which:
+**How auto-update works.** The translated pages are *generated from the English source* — you never edit them by hand. When you push a change to `index.html`, `portfolio.html`, or `-.html`, the **Translate** GitHub Action ([.github/workflows/translate.yml](.github/workflows/translate.yml)) runs `scripts/translate.mjs`, which:
 
 1. Hashes each English page and compares it to `translations/hashes.json`. **Only pages that actually changed are re-translated** (so a typo fix in one page doesn't re-translate the other two — and costs nothing for unchanged pages).
 2. Translates changed pages into all eight languages with the Claude API, preserving the brand, the Greek παράκλητος, names, company names, and the email.
@@ -87,7 +88,7 @@ Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate`
 
 ## Editing guide
 
-- **The rose** — `reach-out.html` is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
+- **The rose** — `-.html` (served at `parakletos.vc/-`) is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
 - **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
 - **Add a portfolio company** — copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
