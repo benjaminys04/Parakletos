@@ -127,6 +127,18 @@
     .adm-toast.show { opacity: 1; }
     .adm-toast.err { color: #A33D2E; }
 
+    /* one quiet loading state, then the whole workspace reveals at once —
+       no card pops in ahead of another */
+    .adm-loading { display: flex; justify-content: center; padding-top: 26vh; }
+    .adm-loading .pill {
+      font-size: 12.5px; color: var(--soft);
+      background: var(--lg-fill-quiet); border: 1px solid var(--line);
+      border-radius: 999px; padding: 10px 22px;
+    }
+    .adm-loading .pill.err { color: #A33D2E; }
+    #app { opacity: 0; transition: opacity .28s ease; }
+    #app.in { opacity: 1; }
+
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -143,6 +155,9 @@
       <span class="who" id="who" hidden></span>
       <button class="adm-btn small" id="signout" hidden>Sign out</button>
     </header>
+
+    <!-- boot / loading state -->
+    <div class="adm-loading" id="loading" hidden><span class="pill">Loading…</span></div>
 
     <!-- sign-in gate -->
     <div class="adm-gate" id="gate" hidden>
@@ -268,21 +283,32 @@
     // ————— app —————
     const state = { pages: [], inv: { items: [], sha: null, baseline: '' } };
 
+    function setLoading(text, isErr) {
+      const pill = $('#loading .pill');
+      $('#loading').hidden = false;
+      pill.textContent = text;
+      pill.classList.toggle('err', !!isErr);
+    }
+
     async function signedIn(email) {
       $('#gate').hidden = true;
-      $('#app').hidden = false;
       $('#who').hidden = false;
       $('#who').textContent = email;
       $('#signout').hidden = false;
-      toast('Loading current site content…');
+      setLoading('Loading the site’s current content…');
       try {
         const [content, inv] = await Promise.all([api('/api/content'), api('/api/investments')]);
+        // Everything is here — build both sections while still hidden, then
+        // reveal the finished workspace in one paint.
         renderPages(content.pages);
         renderInvestments(inv);
-        $('#toast').classList.remove('show');
+        $('#loading').hidden = true;
+        const app = $('#app');
+        app.hidden = false;
+        requestAnimationFrame(() => app.classList.add('in'));
       } catch (e) {
         if (e.status === 401) return start(); // session expired
-        toast(e.message, true);
+        setLoading(e.message, true);
       }
     }
 
@@ -502,11 +528,19 @@
 
     // ————— boot —————
     async function start() {
+      $('#app').hidden = true;
+      $('#app').classList.remove('in');
+      setLoading('Signing you in…');
       try {
         const s = await api('/api/auth');
-        if (s.signedIn) signedIn(s.email);
-        else showGate(s.clientId);
+        if (s.signedIn) {
+          signedIn(s.email);
+        } else {
+          $('#loading').hidden = true;
+          showGate(s.clientId);
+        }
       } catch (e) {
+        $('#loading').hidden = true;
         $('#gate').hidden = false;
         $('#gate-err').textContent = e.message;
       }
