@@ -7,6 +7,30 @@
       "source": "/:lang(ch|gr|lt|hb|tr|es|de|ar)/reach-out",
       "destination": "/:lang/-",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "admin.parakletos.vc" }],
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [{ "type": "host", "value": "parakletos.vc" }],
+      "destination": "https://admin.parakletos.vc/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [{ "type": "host", "value": "www.parakletos.vc" }],
+      "destination": "https://admin.parakletos.vc/admin",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
 }

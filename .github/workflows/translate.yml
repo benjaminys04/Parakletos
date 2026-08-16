@@ -34,6 +34,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Push the translation commit as a user token, not the Action's
+          # GITHUB_TOKEN — user pushes trigger the Vercel deploy, Action
+          # pushes don't. Falls back to the default token if the secret is
+          # missing (then translations need a manual deploy, as before).
+          # No self-retrigger either way: the language folders are not in
+          # this workflow's `paths`.
+          token: ${{ secrets.PARAKLETOS_ADMIN_TOKEN || github.token }}
 
       - uses: actions/setup-node@v4
         with:

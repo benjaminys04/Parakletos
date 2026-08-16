@@ -2,7 +2,7 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to Girard's *I See Satan Fall Like Lightning* on archive.org.
+Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to [benjaminys.com](https://benjaminys.com), Ben's personal site.
 
 The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment.
 
@@ -16,7 +16,12 @@ portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
 404.html          Not-found page
 styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
 vercel.json       cleanUrls so /portfolio serves portfolio.html · /reach-out redirects
+                  + host rules that serve the admin portal on admin.parakletos.vc
 assets/           star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
+
+admin/            The admin portal UI (served at admin.parakletos.vc, and /admin)
+api/              Vercel serverless functions backing the portal (auth · content · investments)
+api/_lib/         Shared server code (never served, never built as functions)
 
 scripts/          Translation pipeline (langs.mjs · localize.mjs · translate.mjs)
 translations/     hashes.json — content-hash cache so only changed pages re-translate
@@ -67,10 +72,7 @@ Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakleto
 
 **Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
 
-**Deploying the translations.** One catch: a commit pushed by the Action's built-in `GITHUB_TOKEN` does **not** trigger a Vercel deployment (a GitHub security behavior), so the regenerated language pages don't go live on their own. Two ways to publish them:
-
-- **Manual (current setup):** after the Action commits, push any commit yourself (e.g. `git commit --allow-empty -m "deploy" && git push`) — a normal user push *does* trigger a Vercel deploy, and since deploys are atomic it publishes all eight languages at once.
-- **Fully automatic (optional):** add a [Vercel Deploy Hook](https://vercel.com/docs/deploy-hooks) URL as a `VERCEL_DEPLOY_HOOK_URL` GitHub secret and `curl -X POST "$VERCEL_DEPLOY_HOOK_URL"` as a final step in the workflow. Then translation edits deploy with no manual step.
+**Deploying the translations.** A commit pushed by the Action's built-in `GITHUB_TOKEN` does **not** trigger a Vercel deployment (a GitHub security behavior). The workflow therefore checks out with the `PARAKLETOS_ADMIN_TOKEN` repo secret (a fine-grained PAT), so the translation commit is a user push and **deploys automatically**. If that secret is ever removed, the fallback is the old manual step: push any commit yourself after the Action commits.
 
 ### One-time setup
 The Action needs an Anthropic API key:
@@ -90,5 +92,40 @@ Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate`
 
 - **The rose** — `-.html` (served at `parakletos.vc/-`) is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
 - **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
-- **Add a portfolio company** — copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
+- **Add a portfolio company** — use [admin.parakletos.vc](https://admin.parakletos.vc) (below), or copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
+
+## Admin portal · admin.parakletos.vc
+
+A no-code editor for the site's wording and the portfolio list. Same Vercel project,
+same repo: `admin/` is the UI, `api/` holds three serverless functions.
+
+**How publishing works.** Every save is a real commit to `main` through the GitHub
+Contents API — so the normal pipeline does the rest: Vercel redeploys (~1 min) and the
+Translate Action regenerates the eight language pages (a few minutes). There is no
+second content store to drift out of sync; the HTML in this repo stays the single
+source of truth. Concurrency is handled by blob `sha`: if the file moved since the
+portal loaded it, GitHub rejects the write and the portal asks for a reload.
+
+**What is editable.** Elements tagged `data-edit="slug"` in `index.html` and
+`portfolio.html` (plus each page's `<title>`/meta description), and the investments
+list (`ul.plist` rows: name · URL · stage — add, edit, reorder, remove). To make a new
+block editable, add a `data-edit` attribute and (optionally) a label in
+`api/_lib/config.js`.
+
+**Auth.** Google Sign-In only. The server verifies the ID token's RS256 signature
+against Google's JWKS (no dependencies) and matches the email against a hard-coded
+allowlist in `api/_lib/config.js` (Gmail dot/+ spellings normalized). Sessions are
+HMAC-signed httpOnly cookies (30 days). Everything fails closed.
+
+**Env (Vercel project settings):**
+
+| Var | What |
+|---|---|
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client; authorized JS origins must include `https://admin.parakletos.vc` and `https://parakletos.vc` |
+| `SESSION_SECRET` | ≥32 random chars; rotating it signs everyone out |
+| `GH_TOKEN` | Fine-grained PAT, this repo only, Contents read/write — the same value as the `PARAKLETOS_ADMIN_TOKEN` Actions secret |
+
+The `/admin` path on parakletos.vc redirects to `admin.parakletos.vc` (host rules in
+`vercel.json`); the subdomain must be attached to the Vercel project under
+Settings → Domains.

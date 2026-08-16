@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin · Parakletos</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    /* ——— admin chrome, on top of the site's liquid-glass tokens ——— */
+    .adm-wrap { max-width: 800px; margin: 0 auto; padding: 34px 20px 140px; }
+
+    .adm-top { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+    .adm-top .mark { width: 22px; height: 22px; color: var(--ink); flex: none; }
+    .adm-top .word { font-family: var(--brand); font-size: 21px; letter-spacing: .02em; }
+    .adm-top .tag {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .18em;
+      color: var(--accent); border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 10px; background: var(--lg-fill-quiet);
+    }
+    .adm-top .spacer { flex: 1; }
+    .adm-top .who { font-size: 12px; color: var(--muted); }
+
+    .adm-card {
+      background: var(--lg-fill);
+      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+      backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+      border: 1px solid var(--lg-edge); border-radius: var(--radius);
+      box-shadow: var(--lg-specular), var(--lg-shadow);
+      padding: 24px 26px; margin-bottom: 26px;
+    }
+    .adm-card-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+    .adm-card-head h2 { font-size: 17px; margin: 0; }
+    .adm-card-head a.view { font-size: 12px; color: var(--soft); }
+    .adm-card-head .spacer { flex: 1; }
+
+    .adm-field { margin-top: 18px; }
+    .adm-label {
+      display: flex; align-items: baseline; gap: 8px;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em;
+      color: var(--soft); margin-bottom: 6px;
+    }
+    .adm-label .fmt { text-transform: none; letter-spacing: 0; color: var(--soft); opacity: .75; }
+
+    .adm-editor, .adm-input {
+      width: 100%; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--ink);
+      background: var(--lg-fill-strong); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 13px; outline: none;
+    }
+    .adm-editor:focus, .adm-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 92, 158, .14);
+    }
+    .adm-editor { min-height: 44px; white-space: pre-wrap; }
+    .adm-editor strong { color: var(--ink); }
+    .adm-editor .gk { font-family: var(--greek); font-style: italic; }
+    .adm-field.dirty .adm-label::after {
+      content: "· edited"; color: var(--accent); text-transform: none; letter-spacing: 0;
+    }
+
+    .adm-actions { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+    .adm-btn {
+      font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px;
+      padding: 9px 22px; border: 1px solid var(--line);
+      background: var(--lg-fill-strong); color: var(--ink);
+    }
+    .adm-btn.primary { background: var(--ink); color: #FBFAF7; border-color: var(--ink); }
+    .adm-btn:disabled { opacity: .35; cursor: default; }
+    .adm-btn.small { padding: 5px 12px; font-size: 12px; }
+    .adm-note { font-size: 12px; color: var(--soft); }
+
+    details.adm-seo { margin-top: 20px; }
+    details.adm-seo summary {
+      cursor: pointer; font-size: 11px; text-transform: uppercase;
+      letter-spacing: .16em; color: var(--soft);
+    }
+
+    .adm-inv-row {
+      display: grid; grid-template-columns: 1.2fr 1.6fr .7fr auto;
+      gap: 8px; align-items: center; margin-top: 10px;
+    }
+    .adm-inv-row .ops { display: flex; gap: 4px; }
+    .adm-inv-row .ops button {
+      font: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+      width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--lg-fill-quiet); color: var(--muted);
+    }
+    .adm-inv-row .ops button:hover { color: var(--ink); }
+    .adm-inv-head {
+      display: grid; grid-template-columns: 1.2fr 1.6fr .7fr auto; gap: 8px;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em;
+      color: var(--soft); margin-top: 16px;
+    }
+    @media (max-width: 640px) {
+      .adm-inv-row, .adm-inv-head { grid-template-columns: 1fr; gap: 6px; }
+      .adm-inv-head span + span { display: none; }
+      .adm-inv-row { border-top: 1px solid var(--line); padding-top: 12px; }
+    }
+
+    /* gate */
+    .adm-gate { min-height: 62vh; display: flex; align-items: center; justify-content: center; }
+    .adm-gate-card { text-align: center; max-width: 380px; width: 100%; padding: 40px 30px; }
+    .adm-gate-card .mark { width: 34px; height: 34px; color: var(--ink); margin-bottom: 14px; }
+    .adm-gate-card h1 { font-size: 19px; margin: 0 0 8px; }
+    .adm-gate-card p { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+    .adm-gate-card .gsi { display: flex; justify-content: center; }
+    .adm-err { color: #A33D2E; font-size: 12.5px; margin-top: 16px; min-height: 1em; }
+
+    .adm-toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+      max-width: min(560px, calc(100vw - 40px));
+      background: var(--lg-fill-strong);
+      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+      backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+      border: 1px solid var(--lg-edge); border-radius: 999px;
+      box-shadow: var(--lg-shadow-lift); padding: 11px 22px;
+      font-size: 13px; opacity: 0; pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .adm-toast.show { opacity: 1; }
+    .adm-toast.err { color: #A33D2E; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="adm-wrap">
+
+    <header class="adm-top">
+      <svg class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
+        <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
+      </svg>
+      <span class="word">parakletos</span>
+      <span class="tag">admin</span>
+      <span class="spacer"></span>
+      <span class="who" id="who" hidden></span>
+      <button class="adm-btn small" id="signout" hidden>Sign out</button>
+    </header>
+
+    <!-- sign-in gate -->
+    <div class="adm-gate" id="gate" hidden>
+      <div class="adm-card adm-gate-card">
+        <svg class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
+          <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
+        </svg>
+        <h1>The admin door</h1>
+        <p>Sign in with an allowed Google account to edit the site.</p>
+        <div class="gsi" id="gsi-btn"></div>
+        <div class="adm-err" id="gate-err"></div>
+      </div>
+    </div>
+
+    <!-- the portal -->
+    <div id="app" hidden>
+      <div id="pages"></div>
+
+      <div class="adm-card" id="inv-card">
+        <div class="adm-card-head">
+          <h2>Investments</h2>
+          <a class="view" href="https://parakletos.vc/portfolio" target="_blank" rel="noopener">view live ↗</a>
+          <span class="spacer"></span>
+        </div>
+        <p class="adm-note">Rows appear on the portfolio page exactly in this order.</p>
+        <div class="adm-inv-head"><span>Company</span><span>Website</span><span>Stage</span><span></span></div>
+        <div id="inv-rows"></div>
+        <div class="adm-actions">
+          <button class="adm-btn" id="inv-add">+ Add investment</button>
+          <span class="spacer" style="flex:1"></span>
+          <button class="adm-btn primary" id="inv-publish" disabled>Publish</button>
+        </div>
+      </div>
+
+      <p class="adm-note">
+        Publishing commits straight to GitHub — the live site updates in about a minute,
+        and the eight translated versions regenerate themselves a few minutes after that.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="adm-toast" id="toast" role="status"></div>
+
+  <datalist id="stages">
+    <option value="Pre-seed"></option>
+    <option value="Seed"></option>
+    <option value="Series A"></option>
+  </datalist>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (s, el) => (el || document).querySelector(s);
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+
+    let toastTimer;
+    function toast(msg, isErr) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.toggle('err', !!isErr);
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 9000 : 5000);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+        ...opts,
+      });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        const e = new Error((data && data.error) || ('HTTP ' + res.status));
+        e.status = res.status;
+        throw e;
+      }
+      return data;
+    }
+
+    // ————— sign-in gate —————
+    function showGate(clientId) {
+      $('#gate').hidden = false;
+      $('#app').hidden = true;
+      if (!clientId) {
+        $('#gate-err').textContent = 'GOOGLE_CLIENT_ID is not configured on Vercel yet.';
+        return;
+      }
+      let tries = 0;
+      const boot = () => {
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.initialize({ client_id: clientId, callback: onCredential });
+          google.accounts.id.renderButton($('#gsi-btn'), {
+            theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', width: 280,
+          });
+        } else if (tries++ < 100) {
+          setTimeout(boot, 100);
+        } else {
+          $('#gate-err').textContent = 'Could not load Google Sign-In. Refresh to retry.';
+        }
+      };
+      boot();
+    }
+
+    async function onCredential(response) {
+      try {
+        const r = await api('/api/auth', {
+          method: 'POST',
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        signedIn(r.email);
+      } catch (e) {
+        $('#gate-err').textContent = e.message;
+      }
+    }
+
+    // ————— app —————
+    const state = { pages: [], inv: { items: [], sha: null, baseline: '' } };
+
+    async function signedIn(email) {
+      $('#gate').hidden = true;
+      $('#app').hidden = false;
+      $('#who').hidden = false;
+      $('#who').textContent = email;
+      $('#signout').hidden = false;
+      toast('Loading current site content…');
+      try {
+        const [content, inv] = await Promise.all([api('/api/content'), api('/api/investments')]);
+        renderPages(content.pages);
+        renderInvestments(inv);
+        $('#toast').classList.remove('show');
+      } catch (e) {
+        if (e.status === 401) return start(); // session expired
+        toast(e.message, true);
+      }
+    }
+
+    // — wording —
+    function renderPages(pages) {
+      state.pages = pages;
+      const root = $('#pages');
+      root.textContent = '';
+      pages.forEach((page, pi) => {
+        const card = el('div', 'adm-card');
+        const head = el('div', 'adm-card-head');
+        head.append(el('h2', null, page.label + ' page'));
+        const view = el('a', 'view', 'view live ↗');
+        view.href = 'https://parakletos.vc/' + (page.path === 'index.html' ? '' : page.path.replace('.html', ''));
+        view.target = '_blank';
+        view.rel = 'noopener';
+        head.append(view, el('span', 'spacer'));
+        card.append(head);
+
+        page._fields = [];
+        page.blocks.forEach((block) => {
+          const field = el('div', 'adm-field');
+          const label = el('div', 'adm-label');
+          label.append(el('span', null, block.label));
+          if (!block.plain) label.append(el('span', 'fmt', '⌘B bold · ⌘I italic'));
+          field.append(label);
+          let input;
+          if (block.plain) {
+            input = el('input', 'adm-input');
+            input.type = 'text';
+            input.value = decodeEntities(block.html);
+            block._baseline = input.value;
+          } else {
+            input = el('div', 'adm-editor');
+            input.contentEditable = 'true';
+            input.spellcheck = true;
+            input.innerHTML = block.html;
+            block._baseline = input.innerHTML; // browser-normalized
+            input.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') e.preventDefault();
+            });
+          }
+          input.addEventListener('input', () => {
+            const dirty = current(block, input) !== block._baseline;
+            field.classList.toggle('dirty', dirty);
+            refreshPublish(page);
+          });
+          block._input = input;
+          block._field = field;
+          field.append(input);
+          card.append(field);
+          page._fields.push(block);
+        });
+
+        // SEO drawer
+        const seo = el('details', 'adm-seo');
+        seo.append(el('summary', null, 'Browser title & search description'));
+        const tF = el('div', 'adm-field');
+        tF.append(labelFor('Browser tab title'));
+        const tI = el('input', 'adm-input'); tI.type = 'text'; tI.value = page.title;
+        tF.append(tI); seo.append(tF);
+        const dF = el('div', 'adm-field');
+        dF.append(labelFor('Search / share description'));
+        const dI = el('input', 'adm-input'); dI.type = 'text'; dI.value = page.description;
+        dF.append(dI); seo.append(dF);
+        page._title = { input: tI, baseline: page.title };
+        page._desc = { input: dI, baseline: page.description };
+        [tI, dI].forEach((i) => i.addEventListener('input', () => refreshPublish(page)));
+        card.append(seo);
+
+        const actions = el('div', 'adm-actions');
+        const note = el('span', 'adm-note', '');
+        const btn = el('button', 'adm-btn primary', 'Publish');
+        btn.disabled = true;
+        btn.addEventListener('click', () => publishPage(page, btn, note));
+        const spacer = el('span', 'spacer');
+        spacer.style.flex = '1';
+        actions.append(note, spacer, btn);
+        card.append(actions);
+        page._btn = btn;
+        root.append(card);
+      });
+    }
+
+    function labelFor(text) {
+      const l = el('div', 'adm-label');
+      l.append(el('span', null, text));
+      return l;
+    }
+
+    function decodeEntities(html) {
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      return d.textContent;
+    }
+
+    function current(block, input) {
+      return block.plain ? input.value : input.innerHTML;
+    }
+
+    function pageDiff(page) {
+      const edits = {};
+      page._fields.forEach((b) => {
+        const v = current(b, b._input);
+        if (v !== b._baseline) edits[b.id] = v;
+      });
+      const out = { edits };
+      if (page._title.input.value.trim() !== page._title.baseline) out.title = page._title.input.value.trim();
+      if (page._desc.input.value.trim() !== page._desc.baseline) out.description = page._desc.input.value.trim();
+      return out;
+    }
+
+    function refreshPublish(page) {
+      const d = pageDiff(page);
+      page._btn.disabled =
+        Object.keys(d.edits).length === 0 && d.title === undefined && d.description === undefined;
+    }
+
+    async function publishPage(page, btn, note) {
+      const diff = pageDiff(page);
+      btn.disabled = true;
+      note.textContent = 'Publishing…';
+      try {
+        const r = await api('/api/content', {
+          method: 'PUT',
+          body: JSON.stringify({ path: page.path, sha: page.sha, ...diff }),
+        });
+        if (r.sha) page.sha = r.sha;
+        page._fields.forEach((b) => {
+          b._baseline = current(b, b._input);
+          b._field.classList.remove('dirty');
+        });
+        page._title.baseline = page._title.input.value.trim();
+        page._desc.baseline = page._desc.input.value.trim();
+        note.textContent = '';
+        toast('Published — live in about a minute; translations follow automatically.');
+      } catch (e) {
+        note.textContent = '';
+        btn.disabled = false;
+        toast(e.message, true);
+      }
+    }
+
+    // — investments —
+    function renderInvestments(inv) {
+      state.inv.items = inv.items;
+      state.inv.sha = inv.sha;
+      state.inv.baseline = JSON.stringify(inv.items);
+      drawInvRows();
+    }
+
+    function drawInvRows() {
+      const root = $('#inv-rows');
+      root.textContent = '';
+      state.inv.items.forEach((item, i) => {
+        const row = el('div', 'adm-inv-row');
+        const name = el('input', 'adm-input'); name.type = 'text'; name.placeholder = 'Company'; name.value = item.name;
+        const url = el('input', 'adm-input'); url.type = 'url'; url.placeholder = 'https://…'; url.value = item.url;
+        const stage = el('input', 'adm-input'); stage.type = 'text'; stage.placeholder = 'Stage'; stage.value = item.stage;
+        stage.setAttribute('list', 'stages');
+        name.addEventListener('input', () => { item.name = name.value; refreshInv(); });
+        url.addEventListener('input', () => { item.url = url.value; refreshInv(); });
+        stage.addEventListener('input', () => { item.stage = stage.value; refreshInv(); });
+        const ops = el('div', 'ops');
+        const up = el('button', null, '↑'); up.title = 'Move up'; up.disabled = i === 0;
+        const down = el('button', null, '↓'); down.title = 'Move down'; down.disabled = i === state.inv.items.length - 1;
+        const del = el('button', null, '✕'); del.title = 'Remove';
+        up.addEventListener('click', () => { swap(i, i - 1); });
+        down.addEventListener('click', () => { swap(i, i + 1); });
+        del.addEventListener('click', () => { state.inv.items.splice(i, 1); drawInvRows(); refreshInv(); });
+        ops.append(up, down, del);
+        row.append(name, url, stage, ops);
+        root.append(row);
+      });
+    }
+
+    function swap(a, b) {
+      const items = state.inv.items;
+      [items[a], items[b]] = [items[b], items[a]];
+      drawInvRows();
+      refreshInv();
+    }
+
+    function refreshInv() {
+      $('#inv-publish').disabled = JSON.stringify(state.inv.items) === state.inv.baseline;
+    }
+
+    $('#inv-add').addEventListener('click', () => {
+      state.inv.items.push({ name: '', url: '', stage: 'Seed' });
+      drawInvRows();
+      refreshInv();
+      const rows = $('#inv-rows').children;
+      if (rows.length) rows[rows.length - 1].querySelector('input').focus();
+    });
+
+    $('#inv-publish').addEventListener('click', async () => {
+      const btn = $('#inv-publish');
+      btn.disabled = true;
+      try {
+        const r = await api('/api/investments', {
+          method: 'PUT',
+          body: JSON.stringify({ items: state.inv.items, sha: state.inv.sha }),
+        });
+        if (r.sha) state.inv.sha = r.sha;
+        state.inv.baseline = JSON.stringify(state.inv.items);
+        toast('Portfolio published — live in about a minute; translations follow automatically.');
+      } catch (e) {
+        btn.disabled = false;
+        toast(e.message, true);
+      }
+    });
+
+    $('#signout').addEventListener('click', async () => {
+      try { await api('/api/auth', { method: 'DELETE' }); } catch {}
+      location.reload();
+    });
+
+    // ————— boot —————
+    async function start() {
+      try {
+        const s = await api('/api/auth');
+        if (s.signedIn) signedIn(s.email);
+        else showGate(s.clientId);
+      } catch (e) {
+        $('#gate').hidden = false;
+        $('#gate-err').textContent = e.message;
+      }
+    }
+    start();
+  })();
+  </script>
+</body>
+</html>
