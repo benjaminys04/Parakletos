@@ -200,7 +200,8 @@ h1, h2, h3, p, figure { margin: 0; }
 .brand .word {
   display: block;
   font-family: var(--brand);
-  font-weight: 400;
+  font-style: italic;           /* the site's heading voice — Lora Medium Italic, per Ben */
+  font-weight: 500;
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0;
