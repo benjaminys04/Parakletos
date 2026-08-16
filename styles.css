@@ -101,6 +101,14 @@
    browsers that don't support it) */
 @view-transition { navigation: auto; }
 
+/* Root snapshots crossfade over this color instead of the UA's white
+   backdrop — mid-fade the two layers let the backdrop bleed through,
+   which read as a bright blink on every page switch. A slightly quicker
+   fade settles rather than flashes. */
+::view-transition { background-color: #F8F8F5; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .16s; }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -161,12 +169,27 @@ h1, h2, h3, p, figure { margin: 0; }
   top: 0; left: 0; bottom: 0;
   width: var(--rail);
   padding: 64px 36px 48px 48px;
+  border-right: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 1px 0 0 var(--lg-edge), 14px 0 44px rgba(22, 20, 15, .04);
+  isolation: isolate;                /* own stacking context so ::before at z -1 stays inside */
+}
+
+/* The glass lives on a pseudo-element, NOT on .sidebar itself: animating
+   any child of a backdrop-filtered element (nav pill hover, the star's
+   turn) invalidates the blur layer and forces the whole pane to
+   re-rasterize on many GPUs — that is the random hover flash. On its own
+   layer the blur never repaints for child animations. Also sidesteps the
+   Safari flicker from transform + backdrop-filter on one element. */
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.28));
   -webkit-backdrop-filter: blur(26px) saturate(1.5);
   backdrop-filter: blur(26px) saturate(1.5);
-  border-right: 1px solid rgba(255, 255, 255, .55);
-  box-shadow: 1px 0 0 var(--lg-edge), 14px 0 44px rgba(22, 20, 15, .04);
-  transform: translateZ(0);          /* own compositor layer: steady while scrolling */
+  transform: translateZ(0);          /* pinned compositor layer: steady while scrolling */
 }
 
 .brand { display: inline-flex; align-items: center; gap: 8px; }
@@ -181,7 +204,7 @@ h1, h2, h3, p, figure { margin: 0; }
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0;
-  text-transform: lowercase;
+  text-transform: capitalize;   /* HTML keeps the lowercase logotype; display shows Parakletos */
 }
 
 .brand .mark {
@@ -459,7 +482,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 @media (max-width: 880px) {
   .sidebar {
-    position: static;
+    position: relative;              /* stays the anchor for the ::before glass */
     width: auto;
     padding: 44px 24px 20px;
     border-right: none;
