@@ -16,6 +16,14 @@ export function cleanPath(dir, page) {
   return `/${dir}/${page.replace(/\.html$/, '')}`;
 }
 
+// Clean URL of a source page at the site root — what the ENGLISH pages link
+// to (no .html, so navigation never pays cleanUrls' 308 redirect).
+// index.html → / , portfolio.html → /portfolio , -.html → /-
+export function rootPath(page) {
+  if (page === 'index.html') return '/';
+  return `/${page.replace(/\.html$/, '')}`;
+}
+
 // Rewrite an already-translated full HTML document so it works from /<dir>/.
 export function localize(html, langEntry, page) {
   const { dir, lang, rtl } = langEntry;
@@ -35,11 +43,17 @@ export function localize(html, langEntry, page) {
   );
 
   // 3) Internal nav / brand links → clean, language-scoped, absolute.
-  //    Driven by SOURCE_PAGES so the page list lives in exactly one place.
+  //    Source pages link with clean root URLs (/ , /portfolio , /-); each is
+  //    rewritten to its language-scoped twin. Driven by SOURCE_PAGES so the
+  //    page list lives in exactly one place.
   const linkMap = Object.fromEntries(
-    SOURCE_PAGES.map((p) => [p, cleanPath(dir, p)])
+    SOURCE_PAGES.map((p) => [rootPath(p), cleanPath(dir, p)])
   );
-  const linkAlternation = SOURCE_PAGES.map((p) => p.replace(/\./g, '\\.')).join('|');
+  const linkAlternation = SOURCE_PAGES.map((p) =>
+    rootPath(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  )
+    .sort((a, b) => b.length - a.length)
+    .join('|');
   out = out.replace(
     new RegExp(`\\bhref="(${linkAlternation})"`, 'gi'),
     (_m, target) => `href="${linkMap[target.toLowerCase()]}"`

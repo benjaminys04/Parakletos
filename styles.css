@@ -414,6 +414,13 @@ section p strong { font-weight: 700; color: var(--ink); }
   max-width: 100%;
   max-height: min(82vh, 1100px);
   border-radius: 9px;
+  /* inline thumbnail painted until the scan covers it (the browser's own
+     upscaling blurs it soft) — the frame is never an empty white pane */
+  background-color: #fff;
+  background-image: url("data:image/jpeg;base64,/9j/2wBDABAQEBAREBIUFBIZGxgbGSUiHx8iJTgoKygrKDhVNT41NT41VUtbSkVKW0uHal5eaoecg3yDnL2pqb3u4u7/////2wBDARAQEBAREBIUFBIZGxgbGSUiHx8iJTgoKygrKDhVNT41NT41VUtbSkVKW0uHal5eaoecg3yDnL2pqb3u4u7/////wgARCAAjABwDASIAAhEBAxEB/8QAGgAAAwEAAwAAAAAAAAAAAAAAAAQFAwECBv/EABYBAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAATpqVc2dxRlHWv5posSNsIZ1CmgD/xAAqEAACAQMCBAQHAAAAAAAAAAABAgMABBESIRMxMkEiYXKxQlFSU5Ghov/aAAgBAQABPwBJJzIwEsnUfiNJHKV3mYH1mpUnXfW+Ox1E1E8mGzI3V9RqAbyEdmPvUUbFTgBtt6bOkqOTUGwW5c6ssF5QTzkP5BpZeFkEEGmYt4iKJ8b+qg3DeXK5GtvejdtNw9OwVw3VT3OV38+RwaV85ye9Lawa3Ok9Tdz86Wyts50f0aFpb4xo2PmaFla/b/Zr/8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAgEBPwBf/8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAwEBPwBf/9k=");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* ---------- 404 ---------- */
