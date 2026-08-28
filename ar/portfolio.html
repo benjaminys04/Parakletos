@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
   <link rel="preload" href="/assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/lora-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script type="speculationrules">
-  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "eager" }] }
   </script>
 </head>
 <body>
@@ -60,7 +60,7 @@
 
   <!-- Warm the Doré rose after this page settles: fetch the exact responsive
        candidate the — page will pick, so the tab opens on a cached image.
-       (Chromium already prerenders on hover via the speculation rules above;
+       (Chromium already prerenders it via the speculation rules above;
        this covers every other engine.) -->
   <script>
     addEventListener('load', () => {
