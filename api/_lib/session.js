@@ -2,6 +2,7 @@
 // JSON payload — no dependencies, no server-side state.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isAllowed } from './config.js';
 
 const COOKIE = 'pk_admin';
 const MAX_AGE_S = 60 * 60 * 24 * 30; // 30 days
@@ -56,6 +57,10 @@ export function readSession(req) {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (typeof payload.e !== 'string' || typeof payload.x !== 'number') return null;
     if (payload.x < Date.now()) return null;
+    // The allowlist is checked on every request, not only at sign-in: an
+    // account removed from config.js loses access immediately, not when
+    // its 30-day cookie happens to expire.
+    if (!isAllowed(payload.e)) return null;
     return { email: payload.e };
   } catch {
     return null;

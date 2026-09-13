@@ -113,6 +113,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  /* Own stacking context: body::before sits at z -1 and must paint above
+     the body's own background, not behind it (it used to be invisible). */
+  isolation: isolate;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--mono);
@@ -144,7 +147,8 @@ body::before {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-:focus-visible { outline: 2px solid rgba(59, 92, 158, .55); outline-offset: 2px; }
+/* Opaque: the translucent ring measured ~2.4:1 on the glass panes. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 h1, h2, h3, p, figure { margin: 0; }
 
@@ -308,7 +312,12 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 .portrait img { object-fit: cover; }
 
-.portrait-ph { display: flex; align-items: center; justify-content: center; }
+/* The placeholder only shows once the photo has failed (the <img>'s
+   onerror marks the figure); no inline styles, so an early failure while
+   the document is still streaming cannot miss a not-yet-parsed sibling. */
+.portrait-ph { display: none; align-items: center; justify-content: center; }
+.portrait--missing .portrait-img { display: none; }
+.portrait--missing .portrait-ph { display: flex; }
 .portrait-ph svg { width: 38%; height: auto; color: var(--ink); opacity: .07; }
 
 .gp-bio { padding-top: 2px; }
@@ -384,6 +393,11 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* same glass frame as .portrait; no backdrop-filter behind a large
    image for the same re-rasterization reason */
 .rose {
+  /* Width follows the image's height cap (min(82vh, 1100px) × 1636/2000)
+     plus the 26px of padding + border, so the frame — and the LQIP inside
+     it — occupies its final area before the scan's metadata arrives. */
+  width: calc(min(67.076vh, 899.8px) + 26px);
+  max-width: 100%;
   padding: 12px;
   background: rgba(255, 255, 255, .72);
   border: 1px solid var(--lg-edge);
@@ -395,10 +409,9 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 .rose img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 100%;
-  max-height: min(82vh, 1100px);
+  aspect-ratio: 1636 / 2000;
   border-radius: 9px;
   /* inline thumbnail painted until the scan covers it (the browser's own
      upscaling blurs it soft) — the frame is never an empty white pane */
@@ -411,7 +424,8 @@ section p strong { font-weight: 700; color: var(--ink); }
 
 /* ---------- 404 ---------- */
 
-.lost { padding-top: 14vh; }
+.lost-main, [dir="rtl"] .lost-main { margin-left: 0; margin-right: 0; }
+.lost, [dir="rtl"] .lost { padding-top: 14vh; }
 .lost .mark-sm { width: 34px; height: auto; color: var(--soft); display: block; margin-bottom: 24px; }
 .lost p { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
@@ -439,7 +453,13 @@ section p strong { font-weight: 700; color: var(--ink); }
      dead scroll area below the image; let the width drive the size instead */
   .page--rose { min-height: auto; display: block; padding-top: 34px; padding-bottom: 40px; }
   .rose { width: 100%; }
-  .rose img { max-height: none; width: 100%; }
+  .rose img { width: 100%; }
+}
+
+/* Between the mobile breakpoint and ~1100px the fixed 212px portrait left
+   the biography a 210–290px column of 18-line paragraphs; stack earlier. */
+@media (max-width: 1100px) {
+  .gp { flex-direction: column; align-items: flex-start; gap: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -515,5 +535,6 @@ html[lang="ar"] .gp-bio h3 {
   }
   [dir="rtl"] main { margin-right: 0; }
   [dir="rtl"] .page { padding: 26px 24px 26px; }
+  [dir="rtl"] .page--rose { padding-top: 34px; padding-bottom: 40px; }
   [dir="rtl"] .nav a { margin-right: 0; }
 }

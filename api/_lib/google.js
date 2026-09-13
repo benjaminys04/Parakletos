@@ -6,17 +6,41 @@ import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 const CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 
 let certCache = { keys: null, expires: 0 };
+// One refresh in flight at a time, and at most one forced refresh per
+// minute: an unauthenticated request carrying an unknown `kid` must not
+// be able to make this function hit Google on every call.
+let inflight = null;
+let lastFetchAt = 0;
+const REFRESH_COOLDOWN_MS = 60_000;
+
+async function fetchGoogleKeys() {
+  if (!inflight) {
+    lastFetchAt = Date.now();
+    inflight = (async () => {
+      try {
+        const res = await fetch(CERTS_URL);
+        if (!res.ok) throw new Error(`Failed to fetch Google certs (${res.status})`);
+        const { keys } = await res.json();
+        const maxAge = /max-age=(\d+)/.exec(res.headers.get('cache-control') || '')?.[1];
+        certCache = { keys, expires: Date.now() + (maxAge ? Number(maxAge) : 3600) * 1000 };
+        return keys;
+      } finally {
+        inflight = null;
+      }
+    })();
+  }
+  return inflight;
+}
 
 async function getGoogleKeys(forceRefresh = false) {
-  if (!forceRefresh && certCache.keys && Date.now() < certCache.expires) {
+  const fresh = certCache.keys && Date.now() < certCache.expires;
+  if (fresh && !forceRefresh) return certCache.keys;
+  // Forced (unknown kid) refreshes are rate-limited while the cache is
+  // still fresh; genuine key rotation is picked up within a minute.
+  if (fresh && forceRefresh && Date.now() - lastFetchAt < REFRESH_COOLDOWN_MS) {
     return certCache.keys;
   }
-  const res = await fetch(CERTS_URL);
-  if (!res.ok) throw new Error(`Failed to fetch Google certs (${res.status})`);
-  const { keys } = await res.json();
-  const maxAge = /max-age=(\d+)/.exec(res.headers.get('cache-control') || '')?.[1];
-  certCache = { keys, expires: Date.now() + (maxAge ? Number(maxAge) : 3600) * 1000 };
-  return keys;
+  return fetchGoogleKeys();
 }
 
 function decodeSegment(seg) {

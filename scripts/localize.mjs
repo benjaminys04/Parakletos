@@ -31,7 +31,7 @@ export function localize(html, langEntry, page) {
 
   // 1) <html lang dir>
   out = out.replace(
-    /<html\b[^>]*>/i,
+    /<html\b(?:[^>"']|"[^"]*"|'[^']*')*>/i,
     `<html lang="${lang}"${rtl ? ' dir="rtl"' : ''}>`
   );
 
@@ -79,6 +79,29 @@ export function localize(html, langEntry, page) {
         );
         return `${open}${fixed}${close}`;
       }
+    );
+  }
+
+  // 3c) Sidebar accessibility names → the registry's per-language strings,
+  //     for the same reason as 3b (one sidebar per language, never drifting).
+  if (langEntry.labels) {
+    const { main, home, star, mark } = langEntry.labels;
+    const attr = (v) => String(v).replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    out = out.replace(
+      /(<nav\b[^>]*class="nav"[^>]*\baria-label=")[^"]*(")/i,
+      `$1${attr(main)}$2`
+    );
+    out = out.replace(
+      /(<a\b[^>]*class="brand-home"[^>]*\baria-label=")[^"]*(")/i,
+      `$1${attr(home)}$2`
+    );
+    out = out.replace(
+      /(<a\b[^>]*class="brand-star"[^>]*\baria-label=")[^"]*(")/i,
+      `$1${attr(star)}$2`
+    );
+    out = out.replace(
+      /(<svg\b[^>]*class="mark"[^>]*\baria-label=")[^"]*(")/i,
+      `$1${attr(mark)}$2`
     );
   }
 

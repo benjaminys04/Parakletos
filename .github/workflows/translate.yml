@@ -7,6 +7,10 @@ name: Translate
 # The generated language folders are intentionally NOT in `paths`,
 # so the commit this workflow pushes does not re-trigger it.
 #
+# A manual run ("Run workflow") re-translates EVERYTHING (--force) —
+# that is how a prompt or glossary change is applied to pages whose
+# English source did not change.
+#
 # Setup (one time): repo → Settings → Secrets and variables → Actions
 #   → New repository secret → name ANTHROPIC_API_KEY, value <your key>.
 
@@ -20,7 +24,7 @@ on:
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
-  workflow_dispatch:   # lets you trigger a full re-run by hand
+  workflow_dispatch:   # full re-run by hand (forces every page)
 
 permissions:
   contents: write
@@ -31,9 +35,12 @@ concurrency:
 
 jobs:
   translate:
+    # Only ever publish from main (a manual run on another ref would
+    # otherwise push that ref's history onto main).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Push the translation commit as a user token, not the Action's
           # GITHUB_TOKEN — user pushes trigger the Vercel deploy, Action
@@ -42,26 +49,63 @@ jobs:
           # No self-retrigger either way: the language folders are not in
           # this workflow's `paths`.
           token: ${{ secrets.PARAKLETOS_ADMIN_TOKEN || github.token }}
+          fetch-depth: 0   # full history: the bot rebases before it pushes
 
-      - uses: actions/setup-node@v4
+      # A run queued behind another (concurrency) still checks out its own
+      # event SHA, which may predate the previous run's bot commit; start
+      # from the tip of main instead and remember it for the drift check.
+      - name: Start from the current tip of main
+        id: base
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
+          cache: npm
 
-      - run: npm install
+      - run: npm ci
 
       - name: Translate changed pages
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: node scripts/translate.mjs
+        run: node scripts/translate.mjs ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
 
       - name: Commit translations
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
           git config user.name  "parakletos-translator[bot]"
           git config user.email "actions@users.noreply.github.com"
           git add ch gr lt hb tr es de ar translations/hashes.json
           if git diff --cached --quiet; then
             echo "No translation changes to commit."
-          else
-            git commit -m "Auto-translate: sync language pages with source"
-            git push
+            exit 0
           fi
+          git commit -m "Auto-translate: sync language pages with source"
+          # main may have moved while the translations ran (an admin-portal
+          # save, or a push that does not touch a source page). Rebase onto
+          # it and retry the push — unless the translation INPUTS changed
+          # upstream, in which case this output is stale: the newer push has
+          # queued its own run, so stand down rather than publish it.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git diff --quiet "$BASE_SHA" origin/main -- index.html portfolio.html -.html scripts package.json package-lock.json; then
+              echo "The source pages or pipeline changed on main during this run; the newer run will translate them. Nothing pushed."
+              exit 0
+            fi
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "::error::Rebase conflict on attempt $attempt — a generated language file was edited upstream by hand."
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt; retrying."
+            sleep 5
+          done
+          echo "::error::Could not push the translations after 3 attempts."
+          exit 1

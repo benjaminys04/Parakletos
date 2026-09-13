@@ -4,13 +4,13 @@
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
 Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to [benjaminys.com](https://benjaminys.com), Ben's personal site.
 
-The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment.
+The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment. The admin portal edits both the wording and this list.
 
 ## Structure
 
 ```
 index.html        About (home) — the name, the Girard thesis, the GP
-portfolio.html    Portfolio — symmetric 2×2 lattice, hover reveals each case
+portfolio.html    Portfolio — a linked list of companies (name → site, plus stage)
 -.html            — (nav shows a bare em dash) · Doré's Celestial Rose, nothing else
                   served at /- ; the old /reach-out 308s here (vercel.json)
 404.html          Not-found page
@@ -29,15 +29,21 @@ ch/ gr/ lt/ hb/   Auto-generated translated pages — DO NOT edit by hand (overw
 tr/ es/ de/ ar/   (these are regenerated from the English source on every push)
 ```
 
-Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: block`, and the
-pages share byte-identical chrome — so navigation never flashes, reflows, or swaps fonts.
-`scrollbar-gutter: stable` prevents layout jumps between short and tall pages.
+Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: swap` (text is
+never held back for a font; a face that arrives late swaps in), and the pages share
+byte-identical chrome, so navigating between them does not reflow. `scrollbar-gutter: stable`
+prevents layout jumps between short and tall pages. Font files and the Doré scans are served
+immutable for a year: if one is ever re-exported, its **file name must change**.
 
 ## Preview locally
 
 ```bash
-python3 -m http.server 8000   # from this folder → http://localhost:8000
+node scripts/preview.mjs      # → http://localhost:8000 (or: npm run preview)
 ```
+
+The preview server mimics Vercel's clean URLs (`/portfolio`, `/-`, `/ch/portfolio`) and serves
+`404.html` for missing paths; a plain `python3 -m http.server` would 404 on every nav link.
+The admin portal and `/api` are serverless functions and do not run here.
 
 ## Deploy: GitHub → Vercel → parakletos.vc
 
@@ -86,12 +92,12 @@ That's it. To force a full re-translation (e.g. after editing the prompt), bump 
 Edit the single `LANGS` table in [scripts/langs.mjs](scripts/langs.mjs) and add the new folder name to the `git add` line in the workflow. If the new language uses a non-Latin or right-to-left script, also add a font/direction block in [styles.css](styles.css) (see the existing CJK/Hebrew/Arabic rules).
 
 ### Local use (optional)
-Requires Node 20+. `npm install`, then `ANTHROPIC_API_KEY=… npm run translate` (only changed pages) or `npm run translate:force` (everything). `npm run translate:check` reports stale pages without calling the API.
+Requires Node 24 (what the Action runs). `npm ci`, then `ANTHROPIC_API_KEY=… npm run translate` (only changed pages) or `npm run translate:force` (everything). `npm run translate:check` reports stale pages without calling the API.
 
 ## Editing guide
 
 - **The rose** — `-.html` (served at `parakletos.vc/-`) is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
-- **Portrait** — drop the photo at `assets/portrait.jpg`, then in `index.html` search `TODO` and swap the placeholder `div` for the commented-out `<img>`.
+- **Portrait** — replace `assets/portrait.jpg` (3:4, the frame crops with `object-fit: cover`). If the photo ever fails to load, the star placeholder shows in its place automatically.
 - **Add a portfolio company** — use [admin.parakletos.vc](https://admin.parakletos.vc) (below), or copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
 - **Colors & type** — all tokens in `:root` at the top of `styles.css`.
 

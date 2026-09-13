@@ -59,7 +59,10 @@ function normalizeTag(tag) {
   if ((m = /^<(em|i)\s*>$/i.exec(tag))) return '<em>';
   if ((m = /^<\/(em|i)\s*>$/i.exec(tag))) return '</em>';
   if (/^<br\s*\/?\s*>$/i.exec(tag)) return '<br>';
-  if (/^<span\s+class=["']gk["']\s*>$/i.exec(tag)) return '<span class="gk">';
+  // Chrome's execCommand can leave <span class="gk" style=""> behind a
+  // bold/italic toggle; any span that carries the gk class is the Greek
+  // span, and it is rebuilt clean (other attributes discarded).
+  if (/^<span\b[^>]*\bclass=["']gk["'][^>]*>$/i.exec(tag)) return '<span class="gk">';
   if (/^<\/span\s*>$/i.exec(tag)) return '</span>';
   if ((m = /^<a\s+([^>]*)>$/i.exec(tag))) {
     const href = /href=["']([^"']+)["']/i.exec(m[1])?.[1];
@@ -107,27 +110,50 @@ export function sanitizePlain(input) {
   return esc(stripTags(unesc(stripTags(input))));
 }
 
-// Applies { edits: {slug → fragment}, title?, description? } to a page.
-// Throws 400 if a slug has no matching element (never writes a guess).
-export function applyEdits(html, { edits = {}, title, description } = {}, plainSlugs = new Set()) {
-  let next = html;
+// Sanitizes { slug → fragment } into the canonical markup that will be
+// written, so callers can echo exactly what was saved back to the editor.
+export function sanitizeEdits(edits = {}, plainSlugs = new Set()) {
+  const clean = {};
   for (const [id, fragment] of Object.entries(edits)) {
     if (!/^[a-z0-9-]{1,64}$/.test(id)) throw badRequest(`Bad block id: ${id}`);
-    const clean = plainSlugs.has(id) ? sanitizePlain(fragment) : sanitizeRich(fragment);
-    if (!clean) throw badRequest(`Block “${id}” cannot be emptied`);
+    const c = plainSlugs.has(id) ? sanitizePlain(fragment) : sanitizeRich(fragment);
+    if (!c) throw badRequest(`Block “${id}” cannot be emptied`);
+    clean[id] = c;
+  }
+  return clean;
+}
+
+// Applies { edits: {slug → fragment}, title?, description? } to a page.
+// Throws 400 if a slug has no matching element (never writes a guess).
+// The admin's single "title" and "description" fields also drive the
+// Open Graph twins, so a share preview never trails the search snippet.
+export function applyEdits(html, { edits = {}, title, description } = {}, plainSlugs = new Set()) {
+  let next = html;
+  const clean = sanitizeEdits(edits, plainSlugs);
+  for (const [id, fragment] of Object.entries(clean)) {
     const re = new RegExp(
       `(<(${EDIT_TAGS})\\b[^>]*?\\sdata-edit="${id}"[^>]*>)[\\s\\S]*?(</\\2>)`,
     );
     if (!re.test(next)) throw badRequest(`Block “${id}” not found in page`);
-    next = next.replace(re, (_, open, _tag, close) => `${open}${clean}${close}`);
+    next = next.replace(re, (_, open, _tag, close) => `${open}${fragment}${close}`);
   }
   if (typeof title === 'string' && title.trim()) {
-    next = next.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title.trim())}</title>`);
+    const t = title.trim();
+    next = next.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(t)}</title>`);
+    next = next.replace(
+      /(<meta property="og:title" content=")[^"]*(")/,
+      (_, a, b) => `${a}${escAttr(t)}${b}`,
+    );
   }
   if (typeof description === 'string' && description.trim()) {
+    const d = description.trim();
     next = next.replace(
       /(<meta name="description" content=")[^"]*(")/,
-      (_, a, b) => `${a}${escAttr(description.trim())}${b}`,
+      (_, a, b) => `${a}${escAttr(d)}${b}`,
+    );
+    next = next.replace(
+      /(<meta property="og:description" content=")[^"]*(")/,
+      (_, a, b) => `${a}${escAttr(d)}${b}`,
     );
   }
   return next;

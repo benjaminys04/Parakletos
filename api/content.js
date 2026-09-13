@@ -13,6 +13,7 @@ import {
   getTitle,
   getMetaDescription,
   applyEdits,
+  sanitizeEdits,
 } from './_lib/htmledit.js';
 
 export default async function handler(req, res) {
@@ -54,7 +55,16 @@ export default async function handler(req, res) {
       }
       const { text } = await getFile(path);
       const next = applyEdits(text, { edits, title, description }, PLAIN_BLOCKS);
-      if (next === text) return res.status(200).json({ ok: true, unchanged: true, sha });
+      // What actually got written, after sanitizing — the editor adopts
+      // these as its new baselines so it never shows formatting that the
+      // save silently dropped.
+      const saved = {
+        edits: sanitizeEdits(edits || {}, PLAIN_BLOCKS),
+        title: typeof title === 'string' && title.trim() ? title.trim() : undefined,
+        description:
+          typeof description === 'string' && description.trim() ? description.trim() : undefined,
+      };
+      if (next === text) return res.status(200).json({ ok: true, unchanged: true, sha, saved });
       const labels = Object.keys(edits || {}).map((id) => BLOCK_LABELS[id] || id);
       const result = await putFile(
         path,
@@ -64,7 +74,7 @@ export default async function handler(req, res) {
           (labels.length ? `Blocks: ${labels.join(', ')}\n` : '') +
           `Published from the admin portal by ${session.email}.`,
       );
-      return res.status(200).json({ ok: true, ...result });
+      return res.status(200).json({ ok: true, ...result, saved });
     }
 
     res.setHeader('Allow', 'GET, PUT');

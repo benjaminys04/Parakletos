@@ -10,8 +10,9 @@
   <meta property="og:description" content="A deliberately concentrated set of pre-seed and seed investments in the new economy.">
   <meta property="og:url" content="https://parakletos.vc/portfolio">
   <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
   <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/lora-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,8 +65,10 @@
   <script>
     addEventListener('load', () => {
       setTimeout(() => {
+        // Honour Save-Data: a 330 KB warm-up is not free on a metered plan.
+        if (navigator.connection && navigator.connection.saveData) return;
         const img = new Image();
-        img.sizes = '(max-width: 880px) calc(100vw - 72px), min(67vh, 900px)';
+        img.sizes = '(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))';
         img.srcset = '/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w';
       }, 800);
     }, { once: true });

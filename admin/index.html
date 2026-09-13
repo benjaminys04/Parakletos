@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
   <title>Admin · Parakletos</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
   <link rel="stylesheet" href="/styles.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -47,7 +48,7 @@
       font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em;
       color: var(--soft); margin-bottom: 6px;
     }
-    .adm-label .fmt { text-transform: none; letter-spacing: 0; color: var(--soft); opacity: .75; }
+    .adm-label .fmt { text-transform: none; letter-spacing: 0; color: var(--soft); }
 
     .adm-editor, .adm-input {
       width: 100%; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--ink);
@@ -140,6 +141,10 @@
     #app.in { opacity: 1; }
 
     [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -201,6 +206,11 @@
   </div>
 
   <div class="adm-toast" id="toast" role="status"></div>
+  <!-- Announcements for assistive tech: progress is polite, failures are
+       assertive. They live outside the hidden gate/loading/app subtrees so
+       they are always exposed before their text changes. -->
+  <div class="sr-only" id="live-status" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="live-alert" role="alert"></div>
 
   <datalist id="stages">
     <option value="Pre-seed"></option>
@@ -227,7 +237,19 @@
       t.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 9000 : 5000);
+      if (isErr) announce(msg, true);
     }
+
+    // Screen-reader announcements (the visual toast is role=status already,
+    // but loading text and the sign-in error live in plain containers).
+    function announce(msg, isErr) {
+      const r = $(isErr ? '#live-alert' : '#live-status');
+      r.textContent = '';
+      requestAnimationFrame(() => { r.textContent = msg; });
+    }
+
+    let uid = 0;
+    const nextId = (prefix) => `${prefix}-${++uid}`;
 
     async function api(url, opts = {}) {
       const res = await fetch(url, {
@@ -249,7 +271,7 @@
       $('#gate').hidden = false;
       $('#app').hidden = true;
       if (!clientId) {
-        $('#gate-err').textContent = 'GOOGLE_CLIENT_ID is not configured on Vercel yet.';
+        gateError('GOOGLE_CLIENT_ID is not configured on Vercel yet.');
         return;
       }
       let tries = 0;
@@ -262,10 +284,15 @@
         } else if (tries++ < 100) {
           setTimeout(boot, 100);
         } else {
-          $('#gate-err').textContent = 'Could not load Google Sign-In. Refresh to retry.';
+          gateError('Could not load Google Sign-In. Refresh to retry.');
         }
       };
       boot();
+    }
+
+    function gateError(msg) {
+      $('#gate-err').textContent = msg;
+      announce(msg, true);
     }
 
     async function onCredential(response) {
@@ -276,18 +303,23 @@
         });
         signedIn(r.email);
       } catch (e) {
-        $('#gate-err').textContent = e.message;
+        gateError(e.message);
       }
     }
 
     // ————— app —————
-    const state = { pages: [], inv: { items: [], sha: null, baseline: '' } };
+    // `drafts` survives a re-authentication: unsaved edits are collected
+    // before the workspace is rebuilt and re-applied afterwards.
+    // `saving` is one lock for both publish buttons (the two editors write
+    // the same portfolio.html).
+    const state = { pages: [], inv: { items: [], sha: null, baseline: '[]' }, drafts: null, saving: false, leaving: false };
 
     function setLoading(text, isErr) {
       const pill = $('#loading .pill');
       $('#loading').hidden = false;
       pill.textContent = text;
       pill.classList.toggle('err', !!isErr);
+      announce(text, !!isErr);
     }
 
     async function signedIn(email) {
@@ -302,12 +334,13 @@
         // reveal the finished workspace in one paint.
         renderPages(content.pages);
         renderInvestments(inv);
+        applyDrafts();
         $('#loading').hidden = true;
         const app = $('#app');
         app.hidden = false;
         requestAnimationFrame(() => app.classList.add('in'));
       } catch (e) {
-        if (e.status === 401) return start(); // session expired
+        if (e.status === 401) return reauth(); // session expired
         setLoading(e.message, true);
       }
     }
@@ -331,20 +364,36 @@
         page._fields = [];
         page.blocks.forEach((block) => {
           const field = el('div', 'adm-field');
-          const label = el('div', 'adm-label');
-          label.append(el('span', null, block.label));
-          if (!block.plain) label.append(el('span', 'fmt', '⌘B bold · ⌘I italic'));
+          const inputId = nextId('f');
+          // Native inputs get a real <label for>; the rich editors are
+          // named by their visible label and described by the shortcut hint.
+          const label = el(block.plain ? 'label' : 'div', 'adm-label');
+          const labelText = el('span', null, block.label);
+          labelText.id = nextId('l');
+          label.append(labelText);
+          let fmt = null;
+          if (!block.plain) {
+            fmt = el('span', 'fmt', '⌘B bold · ⌘I italic');
+            fmt.id = nextId('d');
+            label.append(fmt);
+          }
           field.append(label);
           let input;
           if (block.plain) {
             input = el('input', 'adm-input');
             input.type = 'text';
+            input.id = inputId;
+            label.htmlFor = inputId;
             input.value = decodeEntities(block.html);
             block._baseline = input.value;
           } else {
             input = el('div', 'adm-editor');
             input.contentEditable = 'true';
             input.spellcheck = true;
+            input.setAttribute('role', 'textbox');
+            input.setAttribute('aria-multiline', 'false');
+            input.setAttribute('aria-labelledby', labelText.id);
+            input.setAttribute('aria-describedby', fmt.id);
             input.innerHTML = block.html;
             block._baseline = input.innerHTML; // browser-normalized
             input.addEventListener('keydown', (e) => {
@@ -372,15 +421,13 @@
 
         // SEO drawer
         const seo = el('details', 'adm-seo');
-        seo.append(el('summary', null, 'Browser title & search description'));
+        seo.append(el('summary', null, 'Browser title & share description'));
         const tF = el('div', 'adm-field');
-        tF.append(labelFor('Browser tab title'));
-        const tI = el('input', 'adm-input'); tI.type = 'text'; tI.value = page.title;
-        tF.append(tI); seo.append(tF);
+        const tI = el('input', 'adm-input'); tI.type = 'text'; tI.value = page.title; tI.id = nextId('t');
+        tF.append(labelFor('Browser tab & share title', tI.id), tI); seo.append(tF);
         const dF = el('div', 'adm-field');
-        dF.append(labelFor('Search / share description'));
-        const dI = el('input', 'adm-input'); dI.type = 'text'; dI.value = page.description;
-        dF.append(dI); seo.append(dF);
+        const dI = el('input', 'adm-input'); dI.type = 'text'; dI.value = page.description; dI.id = nextId('t');
+        dF.append(labelFor('Search & share description', dI.id), dI); seo.append(dF);
         page._title = { input: tI, baseline: page.title };
         page._desc = { input: dI, baseline: page.description };
         [tI, dI].forEach((i) => i.addEventListener('input', () => refreshPublish(page)));
@@ -400,10 +447,22 @@
       });
     }
 
-    function labelFor(text) {
-      const l = el('div', 'adm-label');
+    function labelFor(text, forId) {
+      const l = el('label', 'adm-label');
+      l.htmlFor = forId;
       l.append(el('span', null, text));
       return l;
+    }
+
+    function setValue(block, value) {
+      if (block.plain) block._input.value = value;
+      else block._input.innerHTML = value;
+    }
+
+    function anyDirty() {
+      if (state.pages.some((p) => p._fields && Object.keys(pageDiff(p).edits).length)) return true;
+      if (state.pages.some((p) => p._title && (pageDiff(p).title !== undefined || pageDiff(p).description !== undefined))) return true;
+      return JSON.stringify(state.inv.items) !== state.inv.baseline;
     }
 
     function decodeEntities(html) {
@@ -430,18 +489,30 @@
 
     function refreshPublish(page) {
       const d = pageDiff(page);
-      page._btn.disabled =
-        Object.keys(d.edits).length === 0 && d.title === undefined && d.description === undefined;
+      page._btn.disabled = state.saving ||
+        (Object.keys(d.edits).length === 0 && d.title === undefined && d.description === undefined);
+    }
+
+    function refreshAllButtons() {
+      state.pages.forEach((p) => { if (p._btn) refreshPublish(p); });
+      refreshInv();
     }
 
     async function publishPage(page, btn, note) {
+      if (state.saving) return;
+      // Snapshot what is being sent. Fields stay editable meanwhile, and
+      // only the snapshot (or the server's canonical version of it) may
+      // become the new baseline — anything typed during the round trip
+      // stays marked as unpublished.
       const diff = pageDiff(page);
-      btn.disabled = true;
+      const sent = { edits: { ...diff.edits }, title: diff.title, description: diff.description };
+      state.saving = true;
+      refreshAllButtons();
       note.textContent = 'Publishing…';
       try {
         const r = await api('/api/content', {
           method: 'PUT',
-          body: JSON.stringify({ path: page.path, sha: page.sha, ...diff }),
+          body: JSON.stringify({ path: page.path, sha: page.sha, ...sent }),
         });
         if (r.sha) {
           page.sha = r.sha;
@@ -449,21 +520,117 @@
           // concurrency sha in step or its next publish would 409.
           if (page.path === 'portfolio.html') state.inv.sha = r.sha;
         }
+        const saved = r.saved || {};
         page._fields.forEach((b) => {
-          b._baseline = current(b, b._input);
-          b._field.classList.remove('dirty');
+          if (!(b.id in sent.edits)) return;
+          // The server echoes what it wrote; plain blocks come back
+          // HTML-escaped (the file stores entities), so decode them the way
+          // the initial render does before they touch an <input>.
+          const raw = (saved.edits && saved.edits[b.id]) || sent.edits[b.id];
+          const canonical = b.plain && saved.edits && saved.edits[b.id] ? decodeEntities(raw) : raw;
+          // Adopt the sanitized markup in the editor only if the field still
+          // shows what was sent; a later edit is preserved as-is.
+          if (current(b, b._input) === sent.edits[b.id]) setValue(b, canonical);
+          b._baseline = block_baseline(b, canonical);
+          b._field.classList.toggle('dirty', current(b, b._input) !== b._baseline);
         });
-        page._title.baseline = page._title.input.value.trim();
-        page._desc.baseline = page._desc.input.value.trim();
+        if (sent.title !== undefined) page._title.baseline = saved.title || sent.title;
+        if (sent.description !== undefined) page._desc.baseline = saved.description || sent.description;
         note.textContent = '';
         toast('Published — live in about a minute; translations follow automatically.');
       } catch (e) {
         note.textContent = '';
-        btn.disabled = false;
-        if (e.status === 401) { toast('Your session expired — sign in again.', true); return start(); }
+        if (e.status === 401) { state.saving = false; return reauth(); }
         toast(e.message, true);
+      } finally {
+        state.saving = false;
+        refreshAllButtons();
       }
     }
+
+    // The browser normalizes markup on assignment; read the baseline back
+    // the same way the dirty check does, so equal content compares equal.
+    function block_baseline(block, value) {
+      if (block.plain) return value;
+      const d = document.createElement('div');
+      d.innerHTML = value;
+      return d.innerHTML;
+    }
+
+    // ————— drafts across re-authentication —————
+    function collectDrafts() {
+      const pages = {};
+      state.pages.forEach((p) => {
+        if (!p._fields) return;
+        const fields = {};
+        p._fields.forEach((b) => {
+          const v = current(b, b._input);
+          if (v !== b._baseline) fields[b.id] = { value: v, baseline: b._baseline };
+        });
+        const title = p._title.input.value.trim() !== p._title.baseline
+          ? { value: p._title.input.value.trim(), baseline: p._title.baseline } : null;
+        const description = p._desc.input.value.trim() !== p._desc.baseline
+          ? { value: p._desc.input.value.trim(), baseline: p._desc.baseline } : null;
+        if (Object.keys(fields).length || title || description) pages[p.path] = { fields, title, description };
+      });
+      const invDirty = JSON.stringify(state.inv.items) !== state.inv.baseline;
+      return {
+        pages,
+        inv: invDirty ? { items: JSON.parse(JSON.stringify(state.inv.items)), baseline: state.inv.baseline } : null,
+      };
+    }
+
+    // Re-apply drafts onto the freshly loaded workspace. A draft is kept
+    // when the field's published value is still what the draft was based
+    // on; if the page changed on GitHub meanwhile, the draft is dropped
+    // and named, rather than silently overwriting the newer content.
+    function applyDrafts() {
+      const d = state.drafts;
+      state.drafts = null;
+      if (!d) return;
+      const dropped = [];
+      let kept = 0;
+      state.pages.forEach((p) => {
+        const pd = d.pages[p.path];
+        if (!pd) return;
+        p._fields.forEach((b) => {
+          const f = pd.fields[b.id];
+          if (!f) return;
+          if (b._baseline === f.baseline) { setValue(b, f.value); b._field.classList.add('dirty'); kept++; }
+          else dropped.push(b.label);
+        });
+        if (pd.title) {
+          if (p._title.baseline === pd.title.baseline) { p._title.input.value = pd.title.value; kept++; }
+          else dropped.push(p.label + ' title');
+        }
+        if (pd.description) {
+          if (p._desc.baseline === pd.description.baseline) { p._desc.input.value = pd.description.value; kept++; }
+          else dropped.push(p.label + ' description');
+        }
+        refreshPublish(p);
+      });
+      if (d.inv) {
+        if (state.inv.baseline === d.inv.baseline) { state.inv.items = d.inv.items; drawInvRows(); refreshInv(); kept++; }
+        else dropped.push('investments');
+      }
+      if (dropped.length) {
+        toast(`Signed in again. ${kept ? 'Your unsaved edits were kept, ' : ''}but ${dropped.join(', ')} changed on GitHub meanwhile and ${dropped.length === 1 ? 'was' : 'were'} reloaded — re-apply that edit.`, true);
+      } else if (kept) {
+        toast('Signed in again — your unsaved edits are still here.');
+      }
+    }
+
+    function reauth() {
+      state.drafts = collectDrafts();
+      toast('Your session expired — sign in again; your unsaved edits are kept.', true);
+      return start();
+    }
+
+    // Leaving with unpublished edits (or mid-publish) asks first.
+    addEventListener('beforeunload', (e) => {
+      if (state.leaving) return;
+      if (state.saving || anyDirty()) { e.preventDefault(); e.returnValue = ''; }
+    });
 
     // — investments —
     function renderInvestments(inv) {
@@ -478,9 +645,9 @@
       root.textContent = '';
       state.inv.items.forEach((item, i) => {
         const row = el('div', 'adm-inv-row');
-        const name = el('input', 'adm-input'); name.type = 'text'; name.placeholder = 'Company'; name.value = item.name;
-        const url = el('input', 'adm-input'); url.type = 'url'; url.placeholder = 'https://…'; url.value = item.url;
-        const stage = el('input', 'adm-input'); stage.type = 'text'; stage.placeholder = 'Stage'; stage.value = item.stage;
+        const name = el('input', 'adm-input'); name.type = 'text'; name.placeholder = 'Company'; name.value = item.name; name.setAttribute('aria-label', `Company ${i + 1}: name`);
+        const url = el('input', 'adm-input'); url.type = 'url'; url.placeholder = 'https://…'; url.value = item.url; url.setAttribute('aria-label', `Company ${i + 1}: website`);
+        const stage = el('input', 'adm-input'); stage.type = 'text'; stage.placeholder = 'Stage'; stage.value = item.stage; stage.setAttribute('aria-label', `Company ${i + 1}: stage`);
         stage.setAttribute('list', 'stages');
         name.addEventListener('input', () => { item.name = name.value; refreshInv(); });
         url.addEventListener('input', () => { item.url = url.value; refreshInv(); });
@@ -506,7 +673,7 @@
     }
 
     function refreshInv() {
-      $('#inv-publish').disabled = JSON.stringify(state.inv.items) === state.inv.baseline;
+      $('#inv-publish').disabled = state.saving || JSON.stringify(state.inv.items) === state.inv.baseline;
     }
 
     $('#inv-add').addEventListener('click', () => {
@@ -518,12 +685,16 @@
     });
 
     $('#inv-publish').addEventListener('click', async () => {
-      const btn = $('#inv-publish');
-      btn.disabled = true;
+      if (state.saving) return;
+      // Deep-copy the rows being sent; rows edited during the round trip
+      // stay unpublished (the button re-enables from the recomputed diff).
+      const sent = JSON.parse(JSON.stringify(state.inv.items));
+      state.saving = true;
+      refreshAllButtons();
       try {
         const r = await api('/api/investments', {
           method: 'PUT',
-          body: JSON.stringify({ items: state.inv.items, sha: state.inv.sha }),
+          body: JSON.stringify({ items: sent, sha: state.inv.sha }),
         });
         if (r.sha) {
           state.inv.sha = r.sha;
@@ -531,16 +702,20 @@
           const pf = state.pages.find((p) => p.path === 'portfolio.html');
           if (pf) pf.sha = r.sha;
         }
-        state.inv.baseline = JSON.stringify(state.inv.items);
+        state.inv.baseline = JSON.stringify(sent);
         toast('Portfolio published — live in about a minute; translations follow automatically.');
       } catch (e) {
-        btn.disabled = false;
-        if (e.status === 401) { toast('Your session expired — sign in again.', true); return start(); }
+        if (e.status === 401) { state.saving = false; return reauth(); }
         toast(e.message, true);
+      } finally {
+        state.saving = false;
+        refreshAllButtons();
       }
     });
 
     $('#signout').addEventListener('click', async () => {
+      if (anyDirty() && !confirm('You have unpublished edits. Sign out and discard them?')) return;
+      state.leaving = true; // discard confirmed — no second prompt on reload
       try { await api('/api/auth', { method: 'DELETE' }); } catch {}
       location.reload();
     });
