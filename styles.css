@@ -425,7 +425,8 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* ---------- 404 ---------- */
 
 .lost-main, [dir="rtl"] .lost-main { margin-left: 0; margin-right: 0; }
-.lost, [dir="rtl"] .lost { padding-top: 14vh; }
+/* .page.lost outranks the later [dir="rtl"] .page padding shorthand */
+.lost, [dir="rtl"] .page.lost { padding-top: 14vh; }
 .lost .mark-sm { width: 34px; height: auto; color: var(--soft); display: block; margin-bottom: 24px; }
 .lost p { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
