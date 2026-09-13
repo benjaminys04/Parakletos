@@ -77,14 +77,18 @@ jobs:
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          git config user.name  "parakletos-translator[bot]"
-          git config user.email "actions@users.noreply.github.com"
+          # Authored as Ben, not as a bot: Vercel's Git integration refuses
+          # ("Deployment was blocked") any commit whose AUTHOR is not a
+          # member of the Vercel account, whoever pushes it — which is why
+          # bot-authored translation commits never deployed on their own.
+          git config user.name  "Benjamin Shi"
+          git config user.email "benjamin.shi.contact@gmail.com"
           git add ch gr lt hb tr es de ar translations/hashes.json
           if git diff --cached --quiet; then
             echo "No translation changes to commit."
             exit 0
           fi
-          git commit -m "Auto-translate: sync language pages with source"
+          git commit -m "Auto-translate: sync language pages with source" --trailer "Generated-by: Translate workflow"
           # main may have moved while the translations ran (an admin-portal
           # save, or a push that does not touch a source page). Rebase onto
           # it and retry the push — unless the translation INPUTS changed

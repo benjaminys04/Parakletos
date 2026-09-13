@@ -78,7 +78,7 @@ Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakleto
 
 **Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
 
-**Deploying the translations.** A commit pushed by the Action's built-in `GITHUB_TOKEN` does **not** trigger a Vercel deployment (a GitHub security behavior). The workflow therefore checks out with the `PARAKLETOS_ADMIN_TOKEN` repo secret (a fine-grained PAT), so the translation commit is a user push and **deploys automatically**. If that secret is ever removed, the fallback is the old manual step: push any commit yourself after the Action commits.
+**Deploying the translations.** Vercel only deploys a commit when two things hold: it was *pushed* by a user (a push made with the Action's built-in `GITHUB_TOKEN` is ignored) **and** its *author* is the Vercel account owner — a commit authored as a bot is marked "Deployment was blocked", whoever pushed it. The workflow therefore checks out with the `PARAKLETOS_ADMIN_TOKEN` repo secret (a PAT, so the push is yours) and authors the translation commit as you (`Benjamin Shi <benjamin.shi.contact@gmail.com>`, with a `Generated-by: Translate workflow` trailer), so it **deploys automatically**. If the secret is ever removed, the fallback is the old manual step: push any commit yourself after the Action commits. You can confirm a deploy happened with `gh api repos/benjaminys04/Parakletos/deployments` (each has a status: "Deployment has completed" vs "Deployment was blocked").
 
 ### One-time setup
 The Action needs an Anthropic API key:
