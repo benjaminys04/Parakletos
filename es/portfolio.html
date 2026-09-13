@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portafolio · Parakletos</title>
-  <meta name="description" content="El portafolio de Parakletos: un conjunto deliberadamente concentrado de inversiones pre-semilla y semilla en la nueva economía.">
+  <meta name="description" content="El portafolio de Parakletos: un conjunto deliberadamente concentrado de inversiones en rondas pre-semilla y semilla en la nueva economía.">
   <link rel="canonical" href="https://parakletos.vc/es/portfolio">
   <meta property="og:title" content="Portafolio · Parakletos">
-  <meta property="og:description" content="Un conjunto deliberadamente concentrado de inversiones pre-semilla y semilla en la nueva economía.">
+  <meta property="og:description" content="Un conjunto deliberadamente concentrado de inversiones en rondas pre-semilla y semilla en la nueva economía.">
   <meta property="og:url" content="https://parakletos.vc/es/portfolio">
   <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
   <link rel="preload" href="/assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/lora-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,15 +25,15 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <a class="brand-home" href="/es" aria-label="Parakletos, home"><span class="word">parakletos</span></a>
-      <a class="brand-star" href="https://benjaminys.com" target="_blank" rel="noopener" aria-label="Benjamin Shi, personal website">
-        <svg width="24" height="24" class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="Parakletos mark">
+      <a class="brand-home" href="/es" aria-label="Parakletos, inicio"><span class="word">parakletos</span></a>
+      <a class="brand-star" href="https://benjaminys.com" target="_blank" rel="noopener" aria-label="Benjamin Shi, sitio personal">
+        <svg width="24" height="24" class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="Marca de Parakletos">
         <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
         </svg>
       </a>
     </div>
 
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navegación principal">
       <a href="/es">Acerca de</a>
       <a href="/es/portfolio" aria-current="page">Portafolio</a>
       <a href="/es/-">—</a>
@@ -43,7 +44,7 @@
     <div class="page page--low">
 
       <h1 data-edit="portfolio-title">La última frontera</h1>
-      <p class="lede" data-edit="portfolio-lede">Invertir en el genio humano acelera el progreso humano.</p>
+      <p class="lede" data-edit="portfolio-lede">Invertir en el ingenio humano acelera el progreso humano.</p>
 
       <ul class="plist">
         <li><a href="https://advancedmetalresearch.com/" target="_blank" rel="noopener">Advanced Metal Research</a><span class="stage">Semilla</span></li>
@@ -57,7 +58,6 @@
     </div>
   </main>
 
-
   <!-- Warm the Doré rose after this page settles: fetch the exact responsive
        candidate the — page will pick, so the tab opens on a cached image.
        (Chromium already prerenders it via the speculation rules above;
@@ -65,8 +65,10 @@
   <script>
     addEventListener('load', () => {
       setTimeout(() => {
+        // Honour Save-Data: a 330 KB warm-up is not free on a metered plan.
+        if (navigator.connection && navigator.connection.saveData) return;
         const img = new Image();
-        img.sizes = '(max-width: 880px) calc(100vw - 72px), min(67vh, 900px)';
+        img.sizes = '(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))';
         img.srcset = '/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w';
       }, 800);
     }, { once: true });
