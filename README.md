@@ -2,7 +2,7 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); it sits beside the wordmark.
+Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to [benjaminys.com](https://benjaminys.com), Ben's personal site.
 
 The site is a single page: the wordmark and Doré's Celestial Rose, nothing else.
 
