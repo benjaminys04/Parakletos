@@ -195,8 +195,53 @@ h1, h2, h3, p, figure { margin: 0; }
   font-size: 30px;
   line-height: 1;
   letter-spacing: 0;
-  text-transform: capitalize;   /* HTML keeps the lowercase logotype; display shows Parakletos */
 }
+
+/* Wordmark = ten cells, each a Latin letter with its Greek original
+   (παράκλητος → Parakletos, one letter to one letter) stacked on the same
+   baseline. The Latin glyph sets the width so the resting wordmark is
+   unchanged; the Greek glyph overflows centred over it. */
+.brand .l { display: inline-grid; align-items: baseline; }
+.brand .l > * { grid-area: 1 / 1; }
+.brand .gr {
+  justify-self: center;
+  width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: var(--greek);
+  font-weight: 400;
+  font-size: 1.12em;
+  opacity: 0;
+  pointer-events: none;
+}
+.brand .la, .brand .gr {
+  transition: opacity .3s ease, filter .3s ease;
+  transition-delay: calc(var(--i) * 25ms);
+}
+
+/* hover: the name returns to its Greek, in a lighter ink */
+.brand-home:hover .la { opacity: 0; }
+.brand-home:hover .gr { opacity: .72; }
+
+/* first view: Greek for 500ms, then each letter translates, 70ms apart */
+.intro .brand .la { animation: pk-latin-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+.intro .brand .gr { animation: pk-greek-out .5s cubic-bezier(.2, .7, .2, 1) both; }
+.intro .brand .la,
+.intro .brand .gr { animation-delay: calc(500ms + var(--i) * 70ms); }
+
+@keyframes pk-latin-in {
+  from { opacity: 0; filter: blur(3px); }
+  to   { opacity: 1; filter: blur(0); }
+}
+@keyframes pk-greek-out {
+  from { opacity: 1; filter: blur(0); }
+  to   { opacity: 0; filter: blur(3px); }
+}
+
+/* "l'amor che move il sole e l'altre stelle": one turn every 90 s */
+.brand .mark path { transform-box: view-box; transform-origin: 50% 50%; animation: pk-orbit 90s linear infinite; }
+@keyframes pk-orbit { to { transform: rotate(360deg); } }
 
 .brand .mark {
   width: 27px;
@@ -464,7 +509,7 @@ section p strong { font-weight: 700; color: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
 
 /* ————————————————————————————————————————————————————————
