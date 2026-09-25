@@ -203,7 +203,10 @@ h1, h2, h3, p, figure { margin: 0; }
    kerning and line box exactly; the Greek is absolutely positioned (out of
    the layout, centred on its letter, baseline-matched) so it can never
    move the star, the nav or the rose. */
-.brand .word { white-space: nowrap; }
+/* Fixed to the exact width of "Parakletos" in Lora 500 italic, so the star
+   beside it never moves while fonts load (a fallback face is a different
+   width) or when the kerning guard below toggles. */
+.brand .word { white-space: nowrap; width: 4.739em; }
 .brand .l { position: relative; }
 /* Chrome does not kern across element boundaries, so the letter spans lose
    Lora's two kerning pairs in this word; restore them (em = the wordmark). */
@@ -251,9 +254,8 @@ h1, h2, h3, p, figure { margin: 0; }
   to   { opacity: 0; filter: blur(3px); }
 }
 
-/* The star: the link carries the hover twist, the svg inside it the slow
-   turn, so the two transforms never fight. Both pivot on the star's own
-   centre (the 2px optical drop lives on the link, not the svg). */
+/* The star is still at rest and turns only on hover. The 2px optical drop
+   lives on the link, so the twist pivots on the star's own centre. */
 .brand-star {
   position: relative;
   top: 2px;
@@ -267,10 +269,7 @@ h1, h2, h3, p, figure { margin: 0; }
   display: block;
   flex: none;
   color: var(--ink);
-  /* "l'amor che move il sole e l'altre stelle": one turn every 90 s */
-  animation: pk-orbit 90s linear infinite;
 }
-@keyframes pk-orbit { to { transform: rotate(360deg); } }
 
 /* nav: floating glass pills, three rows */
 .nav { margin-top: 56px; display: flex; flex-direction: column; gap: 6px; }

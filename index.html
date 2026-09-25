@@ -108,9 +108,11 @@
         var probe = document.createElement('span');
         probe.className = 'word';
         probe.textContent = 'Parakletos';
-        probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0';
+        probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:auto';
         word.parentNode.appendChild(probe);
-        var extra = probe.getBoundingClientRect().width - word.getBoundingClientRect().width;
+        var letters = word.querySelectorAll('.la');
+        var drawn = letters[letters.length - 1].getBoundingClientRect().right - letters[0].getBoundingClientRect().left;
+        var extra = probe.getBoundingClientRect().width - drawn;
         probe.remove();
         if (extra > .3) document.documentElement.classList.add('kern-native');
       });
