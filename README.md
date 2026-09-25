@@ -2,31 +2,24 @@
 # Parakletos · parakletos.vc
 
 The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to [benjaminys.com](https://benjaminys.com), Ben's personal site.
+Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); it sits beside the wordmark.
 
-The portfolio is a simple linked list: company name (links to their site) plus the stage of the investment. The admin portal edits both the wording and this list.
+The site is a single page: the wordmark and Doré's Celestial Rose, nothing else.
 
 ## Structure
 
 ```
-index.html        About (home) — the name, the Girard thesis, the GP
-portfolio.html    Portfolio — a linked list of companies (name → site, plus stage)
--.html            — (nav shows a bare em dash) · Doré's Celestial Rose, nothing else
-                  served at /- ; the old /reach-out 308s here (vercel.json)
+index.html        The only page · Doré's Celestial Rose (Paradiso, Canto XXXI)
 404.html          Not-found page
-styles.css        All styling (design tokens in :root) + RTL & non-Latin font support
-vercel.json       cleanUrls so /portfolio serves portfolio.html · /reach-out redirects
+styles.css        All styling (design tokens in :root)
+vercel.json       cleanUrls · retired URLs (/-, /portfolio, /reach-out, /<lang>/…) 308 to /
 middleware.js     Edge routing: admin.parakletos.vc serves the portal at its bare root
-assets/           star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/ (self-hosted woff2)
+assets/           Doré scans · star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/
 
-admin/            The admin portal UI (served at admin.parakletos.vc, and /admin)
+admin/            The admin portal UI (served at admin.parakletos.vc)
 api/              Vercel serverless functions backing the portal (auth · content · investments)
 api/_lib/         Shared server code (never served, never built as functions)
-
-scripts/          Translation pipeline (langs.mjs · localize.mjs · translate.mjs)
-translations/     hashes.json — content-hash cache so only changed pages re-translate
-ch/ gr/ lt/ hb/   Auto-generated translated pages — DO NOT edit by hand (overwritten)
-tr/ es/ de/ ar/   (these are regenerated from the English source on every push)
+scripts/          preview.mjs — local clean-URL preview server
 ```
 
 Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: swap` (text is

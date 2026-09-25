@@ -3,100 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parakletos · Investing in the new economy</title>
-  <meta name="description" content="Parakletos Ventures is an investment fund backing founders at the pre-seed and seed stage. The name is Greek: one called alongside to help.">
+  <title>Parakletos</title>
+  <meta name="description" content="Gustave Doré, The Saintly Throng in the Form of a Rose. Paradiso, Canto XXXI.">
   <link rel="canonical" href="https://parakletos.vc/">
-  <meta property="og:title" content="Parakletos · Investing in the new economy">
-  <meta property="og:description" content="An investment fund backing founders at the pre-seed and seed stage.">
+  <meta property="og:title" content="Parakletos">
+  <meta property="og:description" content="Gustave Doré, The Saintly Throng in the Form of a Rose. Paradiso, Canto XXXI.">
   <meta property="og:url" content="https://parakletos.vc/">
   <meta property="og:type" content="website">
-  <!-- ICO with a real size (not sizes="any"), else Chrome takes the ICO and
-       never loads the SVG whose media query lights the star on dark tab bars. -->
+  <meta property="og:image" content="https://parakletos.vc/assets/dore-rosa-celeste-1200.jpg">
   <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=3">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+  <link rel="preload" as="image" fetchpriority="high"
+        imagesrcset="/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w"
+        imagesizes="(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))">
   <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/lora-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/eb-garamond-greek-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <script type="speculationrules">
-  { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "eager" }] }
-  </script>
 </head>
 <body>
 
   <aside class="sidebar">
     <div class="brand">
       <a class="brand-home" href="/" aria-label="Parakletos, home"><span class="word">parakletos</span></a>
-      <a class="brand-star" href="https://benjaminys.com" target="_blank" rel="noopener" aria-label="Benjamin Shi, personal website">
+      <span class="brand-star">
         <svg width="24" height="24" class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="Parakletos mark">
         <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
         </svg>
-      </a>
+      </span>
     </div>
-
-    <nav class="nav" aria-label="Main">
-      <a href="/" aria-current="page">About</a>
-      <a href="/portfolio">Portfolio</a>
-      <a href="/-">&mdash;</a>
-    </nav>
   </aside>
 
   <main>
-    <div class="page">
+    <div class="page page--rose">
 
-      <section>
-        <div class="gp">
-          <figure class="portrait">
-            <img class="portrait-img" src="assets/portrait.jpg" alt="Benjamin Shi, Founder and General Partner of Parakletos" onerror="this.parentNode.classList.add('portrait--missing')">
-            <div class="portrait-ph" aria-hidden="true">
-              <svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-                <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
-              </svg>
-            </div>
-          </figure>
-          <div class="gp-bio">
-            <h3 data-edit="gp-name">Benjamin Shi</h3>
-            <p class="role" data-edit="gp-role">Founder &amp; General Partner</p>
-            <p data-edit="gp-bio-1">Benjamin holds a B.S. in Finance and a B.A. in International Studies and graduated early from the Huntsman Program at the University of Pennsylvania to build RL environments for frontier AI labs. He previously worked as a healthcare investor at General Atlantic and spent summers working in consumer growth equity at Sonoma Brands Capital and in global L/S equities at FACT Capital.</p>
-            <p data-edit="gp-bio-2">He backs exceptional founders as an investor for Parakletos Ventures.</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 data-edit="mimesis-title">Against mimesis</h2>
-        <p data-edit="mimesis-1"><strong>Parakletos (<span class="gk">παράκλητος</span>)</strong> translates directly as “<strong>the one called alongside to help.</strong>” In the Gospel of John it names the Spirit promised to the disciples as they went out to evangelize the world: it is the advocate, the helper, the comforter, and the counselor of the lost and the weary. In René Girard's reading of the Gospels, <strong>the</strong> <strong>Parakletos has the power to tear people away from the contagion of the crowd, breaking mimetic unanimity and defending the unjustly accused contrarian individual.</strong></p>
-        <p data-edit="mimesis-2">No industry is more openly mimetic than venture capital. Conviction arrives downstream of consensus. The same thesis appears in every memo in the same quarter. Parakletos is built against that reflex: <strong>I underwrite my own beliefs, invest before consensus forms, and never outsource conviction to the crowd.</strong></p>
-        <p data-edit="mimesis-3">Founders live under the same pressure: the contagious pull to drift away from the core principles they believe in towards what others are unethically doing around them is powerful. As a founder myself, I understand the dangers of the start-up ecosystem and empathize strongly with founders going through challenges and set-backs on a constant basis. In the past, I've felt the dopamine-spiking highs of continual victories, only to subsequently lose everything afterwards. The only thing that kept me alive was having advocates, helpers, comforters, and counselors around me. That is why I back teams building from true belief, and that is why I will always defend your right to build it your way. <strong>The vision belongs solely to the founders.</strong></p>
-      </section>
-
-      <section>
-        <h2 data-edit="fund-title">How the fund runs</h2>
-        <p data-edit="fund-1">Pre-seed and seed, deliberately constructed. Fewer positions, entered with real conviction.</p>
-        <p data-edit="fund-2">The portfolio concentrates where the new economy is being assembled: <em>AI-native enterprises, frontier infrastructure, markets created rather than contested</em>.</p>
-        <p data-edit="fund-3">Parakletos pushes back, meticulously, against the constraints on human progress. I invest first in the infrastructure layer and then downstream in the deployment layer, where the stored potential energy of the human race turns kinetic. <strong>The fire has only just been lit.</strong></p>
-      </section>
+      <figure class="rose">
+        <img
+          src="/assets/dore-rosa-celeste-1200.jpg"
+          srcset="/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w"
+          sizes="(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))"
+          width="1636" height="2000"
+          alt="The saintly throng in the form of a rose: circles of angels around a point of light. Gustave Doré, Paradiso, Canto XXXI."
+          decoding="async"
+          fetchpriority="high">
+      </figure>
 
     </div>
   </main>
-
-  <!-- Warm the Doré rose after this page settles: fetch the exact responsive
-       candidate the — page will pick, so the tab opens on a cached image.
-       (Chromium already prerenders it via the speculation rules above;
-       this covers every other engine.) -->
-  <script>
-    addEventListener('load', () => {
-      setTimeout(() => {
-        // Honour Save-Data: a 330 KB warm-up is not free on a metered plan.
-        if (navigator.connection && navigator.connection.saveData) return;
-        const img = new Image();
-        img.sizes = '(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))';
-        img.srcset = '/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w';
-      }, 800);
-    }, { once: true });
-  </script>
 
 </body>
 </html>

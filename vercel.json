@@ -2,41 +2,72 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/reach-out", "destination": "/-", "permanent": true },
     {
-      "source": "/:lang(ch|gr|lt|hb|tr|es|de|ar)/reach-out",
-      "destination": "/:lang/-",
+      "source": "/:page(-|portfolio|reach-out)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(ch|gr|lt|hb|tr|es|de|ar)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(ch|gr|lt|hb|tr|es|de|ar)/:path*",
+      "destination": "/",
       "permanent": true
     }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "admin.parakletos.vc" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.parakletos.vc"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/styles.css",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=300, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=604800"
+        }
       ]
     },
     {
       "source": "/assets/fonts/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/assets/dore-rosa-celeste-(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/assets/:file((?!fonts/|dore-rosa-celeste-).*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
   ]

@@ -22,32 +22,5 @@
       <p><a id="lost-home" href="/">Return home</a></p>
     </div>
   </main>
-  <script>
-    // Vercel serves this one page for every missing URL, including
-    // /ch/nope. Keep the visitor in their language: recognise a known
-    // language prefix, point the recovery link at that language's home,
-    // and speak it in that language (with the right direction).
-    (function () {
-      var L = {
-        ch: { t: '404。这里什么都没有。', a: '返回首页', lang: 'zh-Hans' },
-        gr: { t: '404. Τίποτα εδώ.', a: 'Επιστροφή στην αρχική', lang: 'el' },
-        lt: { t: '404. Nihil hic.', a: 'Domum redire', lang: 'la' },
-        hb: { t: '404. אין כאן כלום.', a: 'חזרה לדף הבית', lang: 'he', rtl: true },
-        tr: { t: '404. Burada bir şey yok.', a: 'Ana sayfaya dön', lang: 'tr' },
-        es: { t: '404. Aquí no hay nada.', a: 'Volver al inicio', lang: 'es' },
-        de: { t: '404. Hier ist nichts.', a: 'Zur Startseite', lang: 'de' },
-        ar: { t: '404. لا شيء هنا.', a: 'العودة إلى الصفحة الرئيسية', lang: 'ar', rtl: true }
-      };
-      var dir = (location.pathname.split('/')[1] || '').toLowerCase();
-      if (!Object.prototype.hasOwnProperty.call(L, dir)) return;
-      var l = L[dir];
-      document.documentElement.lang = l.lang;
-      if (l.rtl) document.documentElement.dir = 'rtl';
-      document.getElementById('lost-title').textContent = l.t;
-      var a = document.getElementById('lost-home');
-      a.textContent = l.a;
-      a.href = '/' + dir;
-    })();
-  </script>
 </body>
 </html>
