@@ -197,26 +197,35 @@ h1, h2, h3, p, figure { margin: 0; }
   letter-spacing: 0;
 }
 
-/* Wordmark = ten cells, each a Latin letter with its Greek original
-   (παράκλητος → Parakletos, one letter to one letter) stacked on the same
-   baseline. The Latin glyph sets the width so the resting wordmark is
-   unchanged; the Greek glyph overflows centred over it. */
-.brand .l { display: inline-grid; align-items: baseline; }
-.brand .l > * { grid-area: 1 / 1; }
+/* Wordmark = ten letters, each a Latin glyph with its Greek original
+   (παράκλητος → Parakletos, one letter to one letter) laid over it. The
+   Latin stays ordinary inline text, so the resting wordmark keeps its
+   kerning and line box exactly; the Greek is absolutely positioned (out of
+   the layout, centred on its letter, baseline-matched) so it can never
+   move the star, the nav or the rose. */
+.brand .word { white-space: nowrap; }
+.brand .l { position: relative; }
+/* Chrome does not kern across element boundaries, so the letter spans lose
+   Lora's two kerning pairs in this word; restore them (em = the wordmark). */
+.brand .l:nth-child(1) { margin-right: -.020833em; }   /* P→a */
+.brand .l:nth-child(3) { margin-right: -.015625em; }   /* r→a */
+.kern-native .brand .l { margin-right: 0; }             /* engine kerns across spans */
 .brand .gr {
-  justify-self: center;
-  width: 0;
-  display: flex;
-  justify-content: center;
-  white-space: nowrap;
+  position: absolute;
+  left: 50%;
+  top: .03em;           /* baseline-matched to the Lora glyph beneath */
+  transform: translateX(-50%);
   font-family: var(--greek);
   font-weight: 400;
   font-size: 1.12em;
+  line-height: 1;
   opacity: 0;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .brand .la, .brand .gr {
-  transition: opacity .3s ease, filter .3s ease;
+  transition: opacity .3s ease;
   transition-delay: calc(var(--i) * 25ms);
 }
 
@@ -224,7 +233,10 @@ h1, h2, h3, p, figure { margin: 0; }
 .brand-home:hover .la { opacity: 0; }
 .brand-home:hover .gr { opacity: .72; }
 
-/* first view: Greek for 500ms, then each letter translates, 70ms apart */
+/* first view: held hidden (max 600ms) until both faces are loaded, so
+   neither ever paints in a fallback font; then Greek for 500ms, then each
+   letter translates, 70ms apart */
+.intro-wait .brand .word { visibility: hidden; }
 .intro .brand .la { animation: pk-latin-in .5s cubic-bezier(.2, .7, .2, 1) both; }
 .intro .brand .gr { animation: pk-greek-out .5s cubic-bezier(.2, .7, .2, 1) both; }
 .intro .brand .la,
@@ -232,29 +244,33 @@ h1, h2, h3, p, figure { margin: 0; }
 
 @keyframes pk-latin-in {
   from { opacity: 0; filter: blur(3px); }
-  to   { opacity: 1; filter: blur(0); }
+  to   { opacity: 1; filter: none; }
 }
 @keyframes pk-greek-out {
-  from { opacity: 1; filter: blur(0); }
+  from { opacity: 1; filter: none; }
   to   { opacity: 0; filter: blur(3px); }
 }
 
-/* "l'amor che move il sole e l'altre stelle": one turn every 90 s */
-.brand .mark path { transform-box: view-box; transform-origin: 50% 50%; animation: pk-orbit 90s linear infinite; }
-@keyframes pk-orbit { to { transform: rotate(360deg); } }
+/* The star: the link carries the hover twist, the svg inside it the slow
+   turn, so the two transforms never fight. Both pivot on the star's own
+   centre (the 2px optical drop lives on the link, not the svg). */
+.brand-star {
+  position: relative;
+  top: 2px;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+.brand-star:hover { transform: rotate(30deg); }
 
 .brand .mark {
   width: 27px;
   height: auto;
   display: block;
   flex: none;
-  position: relative;
-  top: 2px;
   color: var(--ink);
-  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+  /* "l'amor che move il sole e l'altre stelle": one turn every 90 s */
+  animation: pk-orbit 90s linear infinite;
 }
-
-.brand-star:hover .mark { transform: rotate(30deg); }
+@keyframes pk-orbit { to { transform: rotate(360deg); } }
 
 /* nav: floating glass pills, three rows */
 .nav { margin-top: 56px; display: flex; flex-direction: column; gap: 6px; }
@@ -439,8 +455,8 @@ section p strong { font-weight: 700; color: var(--ink); }
    image for the same re-rasterization reason */
 .rose {
   /* Width follows the image's height cap (min(82vh, 1100px) × 1636/2000)
-     plus the 26px of padding + border, so the frame — and the LQIP inside
-     it — occupies its final area before the scan's metadata arrives. */
+     plus the 26px of padding + border, so the frame occupies its final
+     area before the scan's metadata arrives. */
   width: calc(min(67.076vh, 899.8px) + 26px);
   max-width: 100%;
   padding: 12px;
@@ -452,19 +468,16 @@ section p strong { font-weight: 700; color: var(--ink); }
   transform: translateZ(0);
 }
 
+.rose img.is-loading { opacity: 0; }
 .rose img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 1636 / 2000;
   border-radius: 9px;
-  /* inline thumbnail painted until the scan covers it (the browser's own
-     upscaling blurs it soft) — the frame is never an empty white pane */
-  background-color: #fff;
-  background-image: url("data:image/jpeg;base64,/9j/2wBDABAQEBAREBIUFBIZGxgbGSUiHx8iJTgoKygrKDhVNT41NT41VUtbSkVKW0uHal5eaoecg3yDnL2pqb3u4u7/////2wBDARAQEBAREBIUFBIZGxgbGSUiHx8iJTgoKygrKDhVNT41NT41VUtbSkVKW0uHal5eaoecg3yDnL2pqb3u4u7/////wgARCAAjABwDASIAAhEBAxEB/8QAGgAAAwEAAwAAAAAAAAAAAAAAAAQFAwECBv/EABYBAQEBAAAAAAAAAAAAAAAAAAABAv/aAAwDAQACEAMQAAAATpqVc2dxRlHWv5posSNsIZ1CmgD/xAAqEAACAQMCBAQHAAAAAAAAAAABAgMABBESIRMxMkEiYXKxQlFSU5Ghov/aAAgBAQABPwBJJzIwEsnUfiNJHKV3mYH1mpUnXfW+Ox1E1E8mGzI3V9RqAbyEdmPvUUbFTgBtt6bOkqOTUGwW5c6ssF5QTzkP5BpZeFkEEGmYt4iKJ8b+qg3DeXK5GtvejdtNw9OwVw3VT3OV38+RwaV85ye9Lawa3Ok9Tdz86Wyts50f0aFpb4xo2PmaFla/b/Zr/8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAgEBPwBf/8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAwEBPwBf/9k=");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  /* A scan still on the wire is held transparent (the glass frame keeps
+     its final size) and fades in whole once decoded; see index.html. */
+  transition: opacity .6s ease;
 }
 
 /* ---------- 404 ---------- */

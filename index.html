@@ -24,19 +24,29 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     // First view of a visit: the wordmark arrives as παράκλητος and resolves,
-    // letter by letter, into Parakletos. Skipped on reloads and for reduced motion.
-    try {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('pk-intro')) {
+    // letter by letter, into Parakletos. It is held invisible until both faces
+    // are loaded (never a fallback-font frame); if they take over 600ms it
+    // simply appears in Latin. Skipped on reloads and for reduced motion.
+    (function () {
+      var root = document.documentElement;
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem('pk-intro')) return;
         sessionStorage.setItem('pk-intro', '1');
-        document.documentElement.classList.add('intro');
-        addEventListener('DOMContentLoaded', () => {
-          const done = () => document.documentElement.classList.remove('intro');
-          const last = document.querySelector('.brand .l:last-child .la');
-          if (last) last.addEventListener('animationend', done, { once: true });
-          setTimeout(done, 3000);
+        if (!document.fonts || !document.fonts.load) return;
+        root.classList.add('intro-wait');
+        var ready = Promise.all([
+          document.fonts.load('italic 400 34px "EB Garamond"', 'παράκλητος'),
+          document.fonts.load('italic 500 30px Lora', 'Parakletos')
+        ]).then(function () { return true; }, function () { return false; });
+        var late = new Promise(function (r) { setTimeout(r, 600, false); });
+        Promise.race([ready, late]).then(function (ok) {
+          root.classList.remove('intro-wait');
+          if (!ok) return;
+          root.classList.add('intro');
+          setTimeout(function () { root.classList.remove('intro'); }, 500 + 9 * 70 + 500 + 150);
         });
-      }
-    } catch (e) {}
+      } catch (e) { root.classList.remove('intro-wait'); }
+    })();
   </script>
 </head>
 <body>
@@ -66,12 +76,46 @@
           sizes="(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))"
           width="1636" height="2000"
           alt="The saintly throng in the form of a rose: circles of angels around a point of light. Gustave Doré, Paradiso, Canto XXXI."
-          decoding="async"
+          decoding="sync"
           fetchpriority="high">
       </figure>
+      <script>
+        // A scan still downloading would otherwise paint top-down in bands.
+        // Hold it transparent and fade it in whole once decoded; a cached
+        // scan (already complete) shows at once, with no transition.
+        (function () {
+          var img = document.querySelector('.rose img');
+          if (!img || img.complete) return;
+          img.classList.add('is-loading');
+          var show = function () { img.classList.remove('is-loading'); };
+          if (img.decode) img.decode().then(show, show);
+          else { img.onload = img.onerror = show; }
+        })();
+      </script>
 
     </div>
   </main>
+
+  <script>
+    // The CSS restores Lora's P→a and r→a kerning that Chrome drops across
+    // the letter spans. An engine that already kerns across them would get
+    // it twice; measure against the plain word and drop the fix if so.
+    (function () {
+      if (!document.fonts || !document.fonts.ready) return;
+      document.fonts.ready.then(function () {
+        var word = document.querySelector('.brand .word');
+        if (!word) return;
+        var probe = document.createElement('span');
+        probe.className = 'word';
+        probe.textContent = 'Parakletos';
+        probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0';
+        word.parentNode.appendChild(probe);
+        var extra = probe.getBoundingClientRect().width - word.getBoundingClientRect().width;
+        probe.remove();
+        if (extra > .3) document.documentElement.classList.add('kern-native');
+      });
+    })();
+  </script>
 
 </body>
 </html>
