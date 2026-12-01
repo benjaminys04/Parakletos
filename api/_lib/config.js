@@ -1,6 +1,6 @@
 // Admin portal configuration — admin.parakletos.vc
 //
-// The allowlist is intentionally hard-coded (per Ben): only these three
+// The allowlist is intentionally hard-coded (per Ben): only these two
 // Google accounts may sign in, regardless of any env configuration.
 
 export const REPO = process.env.ADMIN_REPO || 'benjaminys04/Parakletos';
@@ -9,7 +9,6 @@ export const BRANCH = 'main';
 const ALLOWED_EMAILS = [
   'benjamin.shi.contact@gmail.com', // Gmail ignores dots — benjaminshi.contact@ is the same inbox
   'benjamin@parakletos.vc',
-  'benjamin@arcophos.com',
 ];
 
 // Gmail treats dots in the local part as insignificant and ignores +tags,
