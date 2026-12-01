@@ -1,131 +1,89 @@
-
 # Parakletos · parakletos.vc
 
-The website of Parakletos Ventures — an investment fund backing founders at the pre-seed and seed stage.
-Static HTML/CSS, no build step. Nordic light: atmospheric fog/sand/sage washes, frosted-glass cards (backdrop-filter), soft shadows, quiet Space Mono with a Lora wordmark. The mark is a twelve-pointed star — `assets/star.svg` (vector) and `assets/star.png` (1600px, transparent); in the sidebar it links to [benjaminys.com](https://benjaminys.com), Ben's personal site.
+The website of Parakletos Ventures, an investment fund backing founders at the
+pre-seed and seed stage. Live at **[parakletos.vc](https://parakletos.vc)**.
 
-The site is a single page: the wordmark and Doré's Celestial Rose, nothing else.
+The site is a single page: the wordmark and Doré's Celestial Rose, nothing
+else. Static HTML and CSS, no build step.
+
+## What is in the page
+
+- **The wordmark.** Ten letter cells, each stacking a Latin and a Greek glyph
+  (παράκλητος and Parakletos, one for one). On the first view of a session it
+  opens in Greek and resolves to Latin letter by letter; hovering turns it back.
+  Chrome drops kerning between separate spans, so the pairs are kerned by hand
+  with a runtime guard, and all of it stands still under reduced motion.
+- **The rose.** Gustave Doré, *The Saintly Throng in the Form of a Rose*
+  (Paradiso, Canto XXXI), served at 800, 1200 and 2000 px. An uncached scan
+  fades in only once it has decoded, so the image never flashes.
+- **The mark.** A twelve-pointed star (`assets/star.svg`); in the sidebar it
+  links to [benjaminys.com](https://benjaminys.com).
 
 ## Structure
 
 ```
-index.html        The only page · Doré's Celestial Rose (Paradiso, Canto XXXI)
+index.html        The only page
 404.html          Not-found page
 styles.css        All styling (design tokens in :root)
-vercel.json       cleanUrls · retired URLs (/-, /portfolio, /reach-out, /<lang>/…) 308 to /
-middleware.js     Edge routing: admin.parakletos.vc serves the portal at its bare root
-assets/           Doré scans · star.svg · star.png · favicon.svg · apple-touch-icon.png · fonts/
+vercel.json       Clean URLs, cache headers, retired URLs redirected to /
+middleware.js     Edge routing for the admin subdomain
+assets/           Doré scans, star, favicons, fonts/
 
-admin/            The admin portal UI (served at admin.parakletos.vc)
-api/              Vercel serverless functions backing the portal (auth · content · investments)
+admin/            The admin portal UI
+api/              Serverless functions behind the portal (auth, content, investments)
 api/_lib/         Shared server code (never served, never built as functions)
-scripts/          preview.mjs — local clean-URL preview server
+scripts/          preview.mjs, a local preview server
 ```
 
-Fonts are **self-hosted and preloaded** (`assets/fonts/`) with `font-display: swap` (text is
-never held back for a font; a face that arrives late swaps in), and the pages share
-byte-identical chrome, so navigating between them does not reflow. `scrollbar-gutter: stable`
-prevents layout jumps between short and tall pages. Font files and the Doré scans are served
-immutable for a year: if one is ever re-exported, its **file name must change**.
+Fonts are self-hosted and preloaded with `font-display: swap`. Font files and
+the Doré scans are served immutable for a year, so a re-exported file must get
+a new name.
 
 ## Preview locally
 
 ```bash
-node scripts/preview.mjs      # → http://localhost:8000 (or: npm run preview)
+node scripts/preview.mjs      # http://localhost:8000 (or: npm run preview)
 ```
 
-The preview server mimics Vercel's clean URLs (`/portfolio`, `/-`, `/ch/portfolio`) and serves
-`404.html` for missing paths; a plain `python3 -m http.server` would 404 on every nav link.
-The admin portal and `/api` are serverless functions and do not run here.
+The preview server mimics Vercel's clean URLs and serves `404.html` for
+missing paths. The admin portal and `/api` are serverless functions and do not
+run here.
 
-## Deploy: GitHub → Vercel → parakletos.vc
+## Deploy
 
-1. **Create the GitHub repo.** github.com → New repository → `parakletos` (private is fine). Don't initialize with a README.
-2. **Push.** From this folder:
-   ```bash
-   git remote add origin https://github.com/<your-username>/parakletos.git
-   git push -u origin main
-   ```
-3. **Import into Vercel.** vercel.com/new → Import `parakletos` → Framework Preset: **Other** → leave Build Command and Output Directory empty → **Deploy**.
-4. **Attach the domain.** Project → Settings → Domains → Add → `parakletos.vc` (bought through Vercel, so it connects instantly). Add `www.parakletos.vc` and let it redirect.
-5. **Ship changes.** Any push to `main` auto-deploys.
+The repo is connected to a Vercel project with no framework preset and no
+build command. Any push to `main` deploys.
 
-## Translations (auto-updating)
+## Admin portal
 
-Every page is published in eight languages at a URL suffix you can copy and forward:
+`admin/` and `api/` are a no-code editor built for an earlier, multi-page
+version of the site. The pages it edited are gone, so today it has nothing to
+edit; the code stays for the design:
 
-| Language | URL | Language | URL |
-|---|---|---|---|
-| Chinese (简体) | `parakletos.vc/ch` | Turkish | `parakletos.vc/tr` |
-| Greek | `parakletos.vc/gr` | Spanish | `parakletos.vc/es` |
-| Latin | `parakletos.vc/lt` | German | `parakletos.vc/de` |
-| Hebrew | `parakletos.vc/hb` | Arabic | `parakletos.vc/ar` |
+- **Publishing.** Every save is a real commit to `main` through the GitHub
+  Contents API, so the HTML in this repo stays the single source of truth and
+  the normal deploy does the rest. Concurrency is handled by blob `sha`: if the
+  file moved since the portal loaded it, GitHub rejects the write and the
+  portal asks for a reload.
+- **Auth.** Google Sign-In only. The server verifies the ID token's RS256
+  signature against Google's JWKS with no dependencies and matches the account
+  against a hard-coded allowlist. Sessions are HMAC-signed httpOnly cookies.
+  Everything fails closed.
+- **Routing.** `middleware.js` serves the portal at the bare root of the admin
+  subdomain; edge middleware runs before the filesystem, so the main page
+  cannot shadow it.
 
-Sub-pages follow the same pattern, e.g. `parakletos.vc/de/portfolio`, `parakletos.vc/ar/-`.
-
-**How auto-update works.** The translated pages are *generated from the English source* — you never edit them by hand. When you push a change to `index.html`, `portfolio.html`, or `-.html`, the **Translate** GitHub Action ([.github/workflows/translate.yml](.github/workflows/translate.yml)) runs `scripts/translate.mjs`, which:
-
-1. Hashes each English page and compares it to `translations/hashes.json`. **Only pages that actually changed are re-translated** (so a typo fix in one page doesn't re-translate the other two — and costs nothing for unchanged pages).
-2. Translates changed pages into all eight languages with the Claude API, preserving the brand, the Greek παράκλητος, names, company names, and the email.
-3. Rewrites paths/`lang`/`dir`/canonical deterministically in [scripts/localize.mjs](scripts/localize.mjs), writes `ch/…`, `gr/…`, etc., and commits them back to `main`.
-
-**Your English site is never coupled to translation** — if the API is down or the key is missing, the Action fails on its own and the live site (English + last-good translations) is untouched.
-
-**Deploying the translations.** Vercel only deploys a commit when two things hold: it was *pushed* by a user (a push made with the Action's built-in `GITHUB_TOKEN` is ignored) **and** its *author* is the Vercel account owner — a commit authored as a bot is marked "Deployment was blocked", whoever pushed it. The workflow therefore checks out with the `PARAKLETOS_ADMIN_TOKEN` repo secret (a PAT, so the push is yours) and authors the translation commit as you (`Benjamin Shi <benjamin.shi.contact@gmail.com>`, with a `Generated-by: Translate workflow` trailer), so it **deploys automatically**. If the secret is ever removed, the fallback is the old manual step: push any commit yourself after the Action commits. You can confirm a deploy happened with `gh api repos/benjaminys04/Parakletos/deployments` (each has a status: "Deployment has completed" vs "Deployment was blocked").
-
-### One-time setup
-The Action needs an Anthropic API key:
-1. Get a key at console.anthropic.com.
-2. In the GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**.
-3. Name it `ANTHROPIC_API_KEY`, paste the key, save.
-
-That's it. To force a full re-translation (e.g. after editing the prompt), bump `PIPELINE_VERSION` in [scripts/translate.mjs](scripts/translate.mjs) or run the Action manually (Actions tab → Translate → **Run workflow**).
-
-### To add or remove a language
-Edit the single `LANGS` table in [scripts/langs.mjs](scripts/langs.mjs) and add the new folder name to the `git add` line in the workflow. If the new language uses a non-Latin or right-to-left script, also add a font/direction block in [styles.css](styles.css) (see the existing CJK/Hebrew/Arabic rules).
-
-### Local use (optional)
-Requires Node 24 (what the Action runs). `npm ci`, then `ANTHROPIC_API_KEY=… npm run translate` (only changed pages) or `npm run translate:force` (everything). `npm run translate:check` reports stale pages without calling the API.
-
-## Editing guide
-
-- **The rose** — `-.html` (served at `parakletos.vc/-`) is a single image: Gustave Doré, *The Saintly Throng in the Form of a Rose* (Paradiso XXXI), served from `assets/dore-rosa-celeste-{800,1200,2000}.jpg`.
-- **Portrait** — replace `assets/portrait.jpg` (3:4, the frame crops with `object-fit: cover`). If the photo ever fails to load, the star placeholder shows in its place automatically.
-- **Add a portfolio company** — use [admin.parakletos.vc](https://admin.parakletos.vc) (below), or copy an `<li>` row in `portfolio.html`; edit the name, URL, and stage.
-- **Colors & type** — all tokens in `:root` at the top of `styles.css`.
-
-## Admin portal · admin.parakletos.vc
-
-A no-code editor for the site's wording and the portfolio list. Same Vercel project,
-same repo: `admin/` is the UI, `api/` holds three serverless functions.
-
-**How publishing works.** Every save is a real commit to `main` through the GitHub
-Contents API — so the normal pipeline does the rest: Vercel redeploys (~1 min) and the
-Translate Action regenerates the eight language pages (a few minutes). There is no
-second content store to drift out of sync; the HTML in this repo stays the single
-source of truth. Concurrency is handled by blob `sha`: if the file moved since the
-portal loaded it, GitHub rejects the write and the portal asks for a reload.
-
-**What is editable.** Elements tagged `data-edit="slug"` in `index.html` and
-`portfolio.html` (plus each page's `<title>`/meta description), and the investments
-list (`ul.plist` rows: name · URL · stage — add, edit, reorder, remove). To make a new
-block editable, add a `data-edit` attribute and (optionally) a label in
-`api/_lib/config.js`.
-
-**Auth.** Google Sign-In only. The server verifies the ID token's RS256 signature
-against Google's JWKS (no dependencies) and matches the email against a hard-coded
-allowlist in `api/_lib/config.js` (Gmail dot/+ spellings normalized). Sessions are
-HMAC-signed httpOnly cookies (30 days). Everything fails closed.
-
-**Env (Vercel project settings):**
+Environment variables (Vercel project settings):
 
 | Var | What |
 |---|---|
-| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client; authorized JS origins must include `https://admin.parakletos.vc` and `https://parakletos.vc` |
-| `SESSION_SECRET` | ≥32 random chars; rotating it signs everyone out |
-| `GH_TOKEN` | Fine-grained PAT, this repo only, Contents read/write — the same value as the `PARAKLETOS_ADMIN_TOKEN` Actions secret |
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 Web client whose authorized origins include the site and the admin subdomain |
+| `SESSION_SECRET` | At least 32 random characters; rotating it signs everyone out |
+| `GH_TOKEN` | Fine-grained token for this repo only, Contents read/write |
 
-`middleware.js` routes the hosts: **admin.parakletos.vc serves the portal at `/`**
-(edge middleware beats the filesystem, so the main index can't shadow it), its stray
-`/admin` path canonicalizes to `/`, and `parakletos.vc/admin` hops to the subdomain.
-The subdomain is attached to the Vercel project under Settings → Domains.
+## License
+
+The code is released under the [MIT License](LICENSE). The Parakletos name,
+wordmark and star are not covered by it. Doré's engravings are in the public
+domain. The fonts in `assets/fonts/` (Lora, Space Mono and EB Garamond) are
+distributed under the SIL Open Font License.
