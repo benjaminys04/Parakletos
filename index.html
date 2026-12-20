@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="rose-only">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,64 +16,19 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
   <link rel="preload" as="image" fetchpriority="high"
         imagesrcset="/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w"
-        imagesizes="(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))">
-  <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/space-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/lora-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/eb-garamond-greek-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+        imagesizes="min(67.076vh, 899.8px, calc(100vw - 74px))">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    // First view of a visit: the wordmark arrives as παράκλητος and resolves,
-    // letter by letter, into Parakletos. It is held invisible until both faces
-    // are loaded (never a fallback-font frame); if they take over 600ms it
-    // simply appears in Latin. Skipped on reloads and for reduced motion.
-    (function () {
-      var root = document.documentElement;
-      try {
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem('pk-intro')) return;
-        sessionStorage.setItem('pk-intro', '1');
-        if (!document.fonts || !document.fonts.load) return;
-        root.classList.add('intro-wait');
-        var ready = Promise.all([
-          document.fonts.load('italic 400 34px "EB Garamond"', 'παράκλητος'),
-          document.fonts.load('italic 500 30px Lora', 'Parakletos')
-        ]).then(function () { return true; }, function () { return false; });
-        var late = new Promise(function (r) { setTimeout(r, 600, false); });
-        Promise.race([ready, late]).then(function (ok) {
-          root.classList.remove('intro-wait');
-          if (!ok) return;
-          root.classList.add('intro');
-          setTimeout(function () { root.classList.remove('intro'); }, 500 + 9 * 70 + 500 + 150);
-        });
-      } catch (e) { root.classList.remove('intro-wait'); }
-    })();
-  </script>
 </head>
 <body>
 
-  <aside class="sidebar">
-    <div class="brand">
-      <a class="brand-home" href="/" aria-label="Parakletos, home"><span class="word"><span class="l" style="--i:0"><span class="la">P</span><span class="gr" aria-hidden="true">π</span></span><span class="l" style="--i:1"><span class="la">a</span><span class="gr" aria-hidden="true">α</span></span><span class="l" style="--i:2"><span class="la">r</span><span class="gr" aria-hidden="true">ρ</span></span><span class="l" style="--i:3"><span class="la">a</span><span class="gr" aria-hidden="true">ά</span></span><span class="l" style="--i:4"><span class="la">k</span><span class="gr" aria-hidden="true">κ</span></span><span class="l" style="--i:5"><span class="la">l</span><span class="gr" aria-hidden="true">λ</span></span><span class="l" style="--i:6"><span class="la">e</span><span class="gr" aria-hidden="true">η</span></span><span class="l" style="--i:7"><span class="la">t</span><span class="gr" aria-hidden="true">τ</span></span><span class="l" style="--i:8"><span class="la">o</span><span class="gr" aria-hidden="true">ο</span></span><span class="l" style="--i:9"><span class="la">s</span><span class="gr" aria-hidden="true">ς</span></span></span></a>
-      <a class="brand-star" href="https://benjaminys.com" target="_blank" rel="noopener" aria-label="Benjamin Shi, personal website">
-        <svg width="24" height="24" class="mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="Parakletos mark">
-        <path d="M50.00,4.00 L56.78,24.69 L73.00,10.16 L68.53,31.47 L89.84,27.00 L75.31,43.22 L96.00,50.00 L75.31,56.78 L89.84,73.00 L68.53,68.53 L73.00,89.84 L56.78,75.31 L50.00,96.00 L43.22,75.31 L27.00,89.84 L31.47,68.53 L10.16,73.00 L24.69,56.78 L4.00,50.00 L24.69,43.22 L10.16,27.00 L31.47,31.47 L27.00,10.16 L43.22,24.69 Z"/>
-        </svg>
-      </a>
-    </div>
-
-    <nav class="nav" aria-label="Main">
-      <a href="/" aria-current="page">&mdash;</a>
-    </nav>
-  </aside>
-
   <main>
-    <div class="page page--rose">
+    <div class="page--rose">
 
       <figure class="rose">
         <img
           src="/assets/dore-rosa-celeste-1200.jpg"
           srcset="/assets/dore-rosa-celeste-800.jpg 654w, /assets/dore-rosa-celeste-1200.jpg 982w, /assets/dore-rosa-celeste-2000.jpg 1636w"
-          sizes="(max-width: 880px) calc(100vw - 74px), min(67.076vh, 899.8px, calc(100vw - 438px))"
+          sizes="min(67.076vh, 899.8px, calc(100vw - 74px))"
           width="1636" height="2000"
           alt="The saintly throng in the form of a rose: circles of angels around a point of light. Gustave Doré, Paradiso, Canto XXXI."
           decoding="sync"
@@ -95,29 +50,6 @@
 
     </div>
   </main>
-
-  <script>
-    // The CSS restores Lora's P→a and r→a kerning that Chrome drops across
-    // the letter spans. An engine that already kerns across them would get
-    // it twice; measure against the plain word and drop the fix if so.
-    (function () {
-      if (!document.fonts || !document.fonts.ready) return;
-      document.fonts.ready.then(function () {
-        var word = document.querySelector('.brand .word');
-        if (!word) return;
-        var probe = document.createElement('span');
-        probe.className = 'word';
-        probe.textContent = 'Parakletos';
-        probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:auto';
-        word.parentNode.appendChild(probe);
-        var letters = word.querySelectorAll('.la');
-        var drawn = letters[letters.length - 1].getBoundingClientRect().right - letters[0].getBoundingClientRect().left;
-        var extra = probe.getBoundingClientRect().width - drawn;
-        probe.remove();
-        if (extra > .3) document.documentElement.classList.add('kern-native');
-      });
-    })();
-  </script>
 
 </body>
 </html>

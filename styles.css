@@ -91,7 +91,6 @@
   --mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --brand: 'Lora', Georgia, 'Times New Roman', serif;
   --greek: 'EB Garamond', 'Lora', Georgia, serif;
-  --rail: 300px;
 }
 
 /* ---------- Base ---------- */
@@ -152,158 +151,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 h1, h2, h3, p, figure { margin: 0; }
 
-/* ---------- Sidebar: full-height glass pane ---------- */
-
-.sidebar {
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  width: var(--rail);
-  padding: 64px 36px 48px 48px;
-  border-right: 1px solid rgba(255, 255, 255, .55);
-  box-shadow: 1px 0 0 var(--lg-edge), 14px 0 44px rgba(22, 20, 15, .04);
-  isolation: isolate;                /* own stacking context so ::before at z -1 stays inside */
-}
-
-/* The glass lives on a pseudo-element, NOT on .sidebar itself: animating
-   any child of a backdrop-filtered element (nav pill hover, the star's
-   turn) invalidates the blur layer and forces the whole pane to
-   re-rasterize on many GPUs — that is the random hover flash. On its own
-   layer the blur never repaints for child animations. Also sidesteps the
-   Safari flicker from transform + backdrop-filter on one element. */
-.sidebar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.28));
-  -webkit-backdrop-filter: blur(26px) saturate(1.5);
-  backdrop-filter: blur(26px) saturate(1.5);
-  transform: translateZ(0);          /* pinned compositor layer: steady while scrolling */
-}
-
-.brand { display: inline-flex; align-items: center; gap: 8px; }
-
-.brand-home, .brand-star { color: var(--ink); display: block; }
-.brand-home:hover, .brand-star:hover { text-decoration: none; color: var(--ink); }
-
-.brand .word {
-  display: block;
-  font-family: var(--brand);
-  font-style: italic;           /* the site's heading voice — Lora Medium Italic, per Ben */
-  font-weight: 500;
-  font-size: 30px;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-/* Wordmark = ten letters, each a Latin glyph with its Greek original
-   (παράκλητος → Parakletos, one letter to one letter) laid over it. The
-   Latin stays ordinary inline text, so the resting wordmark keeps its
-   kerning and line box exactly; the Greek is absolutely positioned (out of
-   the layout, centred on its letter, baseline-matched) so it can never
-   move the star, the nav or the rose. */
-/* Fixed to the exact width of "Parakletos" in Lora 500 italic, so the star
-   beside it never moves while fonts load (a fallback face is a different
-   width) or when the kerning guard below toggles. */
-.brand .word { white-space: nowrap; width: 4.739em; }
-.brand .l { position: relative; }
-/* Chrome does not kern across element boundaries, so the letter spans lose
-   Lora's two kerning pairs in this word; restore them (em = the wordmark). */
-.brand .l:nth-child(1) { margin-right: -.020833em; }   /* P→a */
-.brand .l:nth-child(3) { margin-right: -.015625em; }   /* r→a */
-.kern-native .brand .l { margin-right: 0; }             /* engine kerns across spans */
-.brand .gr {
-  position: absolute;
-  left: 50%;
-  top: .03em;           /* baseline-matched to the Lora glyph beneath */
-  transform: translateX(-50%);
-  font-family: var(--greek);
-  font-weight: 400;
-  font-size: 1.12em;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.brand .la, .brand .gr {
-  transition: opacity .3s ease;
-  transition-delay: calc(var(--i) * 25ms);
-}
-
-/* hover: the name returns to its Greek, in a lighter ink */
-.brand-home:hover .la { opacity: 0; }
-.brand-home:hover .gr { opacity: .72; }
-
-/* first view: held hidden (max 600ms) until both faces are loaded, so
-   neither ever paints in a fallback font; then Greek for 500ms, then each
-   letter translates, 70ms apart */
-.intro-wait .brand .word { visibility: hidden; }
-.intro .brand .la { animation: pk-latin-in .5s cubic-bezier(.2, .7, .2, 1) both; }
-.intro .brand .gr { animation: pk-greek-out .5s cubic-bezier(.2, .7, .2, 1) both; }
-.intro .brand .la,
-.intro .brand .gr { animation-delay: calc(500ms + var(--i) * 70ms); }
-
-@keyframes pk-latin-in {
-  from { opacity: 0; filter: blur(3px); }
-  to   { opacity: 1; filter: none; }
-}
-@keyframes pk-greek-out {
-  from { opacity: 1; filter: none; }
-  to   { opacity: 0; filter: blur(3px); }
-}
-
-/* The star is still at rest and turns only on hover. The 2px optical drop
-   lives on the link, so the twist pivots on the star's own centre. */
-.brand-star {
-  position: relative;
-  top: 2px;
-  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
-}
-.brand-star:hover { transform: rotate(30deg); }
-
-.brand .mark {
-  width: 27px;
-  height: auto;
-  display: block;
-  flex: none;
-  color: var(--ink);
-}
-
-/* nav: floating glass pills, three rows */
-.nav { margin-top: 56px; display: flex; flex-direction: column; gap: 6px; }
-
-.nav a {
-  display: block;
-  padding: 12px 14px;
-  margin-left: -14px;
-  border-radius: 12px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: .16em;
-  line-height: 1.1;
-  color: var(--soft);
-  transition: color .12s ease, background .12s ease, box-shadow .12s ease;
-}
-
-.nav a:hover {
-  color: var(--ink);
-  text-decoration: none;
-  background: rgba(255, 255, 255, .5);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 12px rgba(22,20,15,.05);
-}
-
-.nav a[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 700;
-  background: var(--lg-fill);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1px 0 rgba(255,255,255,.85), 0 6px 16px rgba(22,20,15,.06);
-}
-
 /* ---------- Page column ---------- */
-
-main { margin-left: var(--rail); }
 
 .page { max-width: 1080px; padding: 32px 64px 40px 48px; }
 .page--low { padding-top: 52px; padding-bottom: 52px; }
@@ -435,16 +283,21 @@ section p strong { font-weight: 700; color: var(--ink); }
   color: var(--soft);
 }
 
-/* glass fallback for browsers without backdrop-filter */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sidebar { background: rgba(255, 255, 255, .92); }
-  .nav a:hover, .nav a[aria-current="page"] { background: rgba(255, 255, 255, .95); }
-}
+/* ---------- The rose: the whole page ---------- */
 
-/* ---------- — (the rose) ---------- */
+/* The page is one painting, centred both ways in the visible viewport and
+   sized to fit it, at every screen size. Nothing scrolls, so this page
+   reserves no scrollbar track and drops the body's 100vh floor.
+   svh, not vh: on a phone vh is the viewport with the browser bars hidden,
+   which would sit the painting low and leave a stray scroll. Each svh rule
+   follows a vh one for browsers without svh. */
+html.rose-only { overflow-y: auto; scrollbar-gutter: auto; }
+html.rose-only body { min-height: 0; }
 
 .page--rose {
   min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -453,10 +306,14 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* same glass frame as .portrait; no backdrop-filter behind a large
    image for the same re-rasterization reason */
 .rose {
-  /* Width follows the image's height cap (min(82vh, 1100px) × 1636/2000)
-     plus the 26px of padding + border, so the frame occupies its final
-     area before the scan's metadata arrives. */
+  /* Width is set from the viewport height, so the frame occupies its final
+     area before the scan's metadata arrives. The image is 82svh tall, at
+     most 1100px, and never taller than the viewport less the page padding
+     and this frame (100svh - 74px); × 1636/2000 gives the three widths,
+     + 26px for the frame's padding and border. On a narrow screen
+     max-width takes over and the width drives the size instead. */
   width: calc(min(67.076vh, 899.8px) + 26px);
+  width: calc(min(67.076svh, 81.8svh - 60.53px, 899.8px) + 26px);
   max-width: 100%;
   padding: 12px;
   background: rgba(255, 255, 255, .72);
@@ -490,28 +347,10 @@ section p strong { font-weight: 700; color: var(--ink); }
 /* ---------- Mobile ---------- */
 
 @media (max-width: 880px) {
-  .sidebar {
-    position: relative;              /* stays the anchor for the ::before glass */
-    width: auto;
-    padding: 44px 24px 20px;
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .55);
-    box-shadow: 0 1px 0 var(--lg-edge), 0 14px 44px rgba(22, 20, 15, .04);
-  }
-  .brand .mark { width: 23px; }
-  .brand .word { font-size: 26px; }
-  .nav { margin-top: 24px; flex-direction: row; gap: 6px; }
-  .nav a { margin-left: 0; padding: 11px 14px; }
-  main { margin-left: 0; }
   .page { padding: 26px 24px 26px; }
   h1 { font-size: 27px; }
   .gp { flex-direction: column; align-items: flex-start; gap: 24px; }
   .portrait { width: 200px; }
-  /* sidebar sits above the page here, so a 100vh page would leave a
-     dead scroll area below the image; let the width drive the size instead */
-  .page--rose { min-height: auto; display: block; padding-top: 34px; padding-bottom: 40px; }
-  .rose { width: 100%; }
-  .rose img { width: 100%; }
 }
 
 /* Between the mobile breakpoint and ~1100px the fixed 212px portrait left
@@ -565,34 +404,13 @@ html[lang="ar"] .gp-bio h3 {
 
 /* ---------- Right-to-left (Arabic, Hebrew): mirror the chrome ---------- */
 
-[dir="rtl"] .sidebar {
-  left: auto;
-  right: 0;
-  padding: 64px 48px 48px 36px;
-  border-right: none;
-  border-left: 1px solid rgba(255, 255, 255, .55);
-  box-shadow: -1px 0 0 var(--lg-edge), -14px 0 44px rgba(22, 20, 15, .04);
-}
-
-[dir="rtl"] main { margin-left: 0; margin-right: var(--rail); }
 [dir="rtl"] .page { padding: 32px 48px 40px 64px; }
 [dir="rtl"] .page--low { padding-top: 52px; padding-bottom: 52px; }
-
-[dir="rtl"] .nav a { margin-left: 0; margin-right: -14px; }
 
 [dir="rtl"] .plist li { padding: 9px 24px 9px 0; }
 [dir="rtl"] .plist li::before { left: auto; right: 2px; }
 [dir="rtl"] .plist .stage { margin-left: 0; margin-right: 12px; }
 
 @media (max-width: 880px) {
-  [dir="rtl"] .sidebar {
-    padding: 44px 24px 20px;
-    border-left: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .55);
-    box-shadow: 0 1px 0 var(--lg-edge), 0 14px 44px rgba(22, 20, 15, .04);
-  }
-  [dir="rtl"] main { margin-right: 0; }
   [dir="rtl"] .page { padding: 26px 24px 26px; }
-  [dir="rtl"] .page--rose { padding-top: 34px; padding-bottom: 40px; }
-  [dir="rtl"] .nav a { margin-right: 0; }
 }
